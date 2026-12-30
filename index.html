@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siddharth Dave: robotics and mechanical design portfolio</title>
+<meta name="description" content="Robots and mechanisms by Siddharth Dave: what each one was for, what went wrong, and what changed.">
+<meta name="theme-color" content="#070708">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Siddharth Dave">
+<meta property="og:description" content="Robotics and mechanical design: what each build was for, what went wrong, and what changed.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="dust" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main">
+  <a class="brand" href="#top">Siddharth Dave</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#evidence">Teams</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <section class="hero" id="top">
+    <h1 class="sr">Siddharth Dave</h1>
+    <div class="stage">
+      <div class="hero-text"><p class="hint">Hold the mouse button to draw with the arm.</p></div>
+      <svg id="arm" viewBox="0 0 1240 718" aria-hidden="true"></svg>
+    </div>
+  </section>
+  <section id="about"><h2 data-letter="About"></h2><div class="about"></div></section>
+  <section id="projects"><h2 data-letter="Projects"></h2><div class="list"></div></section>
+  <section id="more"><h2 data-letter="From the workshop"></h2><div class="fly"><div class="fly-stage"><div class="gallery"></div><div class="fly-foot"><a href="#evidence">Skip gallery</a><span class="fly-bar" aria-hidden="true"><i></i></span></div></div></div></section>
+  <section id="evidence">
+    <div class="block"><h2 data-letter="Teams"></h2><ul class="rows" id="teams"></ul></div>
+    <div class="block"><h2 data-letter="Skills"></h2><ul class="rows" id="skills"></ul></div>
+    <div class="block"><h2 data-letter="Awards"></h2><ul class="rows" id="awards"></ul></div>
+    <div class="block"><h2 data-letter="Reading"></h2><ul class="rows" id="reading"></ul></div>
+  </section>
+  <section id="contact"><h2 data-letter="Get in touch"></h2><div class="details"></div><p class="copyright"></p></section>
+</main>
+<noscript><p style="padding:40px">This portfolio needs JavaScript to show its projects.</p></noscript>
+<script src="js/content.js"></script>
+<script src="js/lettering.js"></script>
+<script src="js/arm.js"></script>
+<script src="js/drawings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
