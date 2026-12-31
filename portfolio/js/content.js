@@ -17,8 +17,8 @@ window.CONTENT = {
       "[How it started: the first thing you took apart, built or broke, and what it made you want to know.]",
       "I'm studying Computer Science, Design and Technology, Triple Science, Further Maths, Spanish and Religious Education."
     ],
-    portrait: "",                 // a tall photo of you, or of you with a robot
-    portraitAlt: "Siddharth Dave",
+    portrait: "images/siddharth.jpg",   // a tall photo of you, or of you with a robot
+    portraitAlt: "Siddharth Dave in safety glasses, kneeling beside the Triple Six robot at a competition",
     /* Title, detail, and where pressing the card goes. */
     cards: [
       ["FTC 26587", "Triple Six, FIRST Tech Challenge. DECODE and BIOBUZZ seasons. Team captain, builder, coder and driver.", "https://ftcscout.org/teams/26587"],
