@@ -34,7 +34,9 @@ p { text-wrap: pretty; }
 .top { position: sticky; top: 14px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 20px; width: min(100% - 28px, 860px); margin: 14px auto 0; padding: 0 28px; height: 54px; border: 1.5px solid var(--rule); border-radius: 27px; background: var(--glass); transition: background .3s, border-color .3s; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .top a { text-decoration: none; padding: 10px 0; }
 .top a:hover { text-decoration: underline; }
-.brand { font-weight: 650; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; white-space: nowrap; }
+.brand svg { flex: none; width: 25px; height: 21px; }
+@media (max-width: 359px) { .brand span { display: none; } }
 .top ul { display: flex; gap: clamp(16px, 2.6vw, 36px); }
 
 /* Hero */
@@ -167,9 +169,18 @@ figcaption span:last-child { font-variant-numeric: tabular-nums; white-space: no
 .email { margin: 48px 0 28px; }
 .email > * { display: inline-block; background: var(--flood); color: #fff; border-radius: 99px; padding: 16px 34px; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .email > :hover { background: #fff; color: #000; }
-.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.links { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .logo { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; }
 .logo svg { width: 24px; height: 24px; }
+.links .menu, .links .menu summary { margin: 0; }
+.links .menu summary::after { content: none; }
+.menu summary { list-style: none; cursor: pointer; transition: background .2s, color .2s; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover, .menu[open] summary { background: var(--ink); color: var(--paper); }
+.menu ul { position: absolute; z-index: 2; top: calc(100% + 10px); left: 50%; width: 270px; margin: 0; padding: 6px; transform: translateX(-50%); list-style: none; text-align: left; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; }
+.menu li a { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 48px; padding: 8px 14px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 16px; }
+.menu li a:hover, .menu li a:focus-visible { background: var(--card); outline-offset: 0; }
+.menu li span { color: var(--soft); font-size: 14px; }
 .links .slot { border-radius: 99px; padding: 9px 20px; font-size: 16px; }
 .links .slot:hover { background: var(--ink); color: var(--paper); }
 footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding: 26px 0 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; font-size: 16px; color: var(--soft); }
