@@ -165,10 +165,19 @@
   async function readCad(url) {
     const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
     const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), d = new DataView(b);
-    const nv = d.getUint32(4, true), nt = d.getUint32(8, true), ne = d.getUint32(12, true);
-    let o = 20; const cut = n => { const x = new Uint8Array(b, o, n); o += n; return x; };
-    const verts = cut(nv * 6); if (nv % 2) o += 2;
-    return { size: d.getFloat32(16, true), verts, faces: cut(nt * 12), nf: nt * 3, edges: cut(ne * 20), ne };
+    const nv = d.getUint32(4, true), nt = d.getUint32(8, true), ne = d.getUint32(12, true), B = new Uint8Array(b);
+    let o = 20;
+    // whole numbers, saved as four byte planes; "sum" means each is the step from the last
+    const ints = (n, sum) => { const x = new Int32Array(n); let t = 0; for (let i = 0; i < n; i++) { const v = B[o + i] | B[o + n + i] << 8 | B[o + 2 * n + i] << 16 | B[o + 3 * n + i] << 24; x[i] = sum ? t += v : v; } o += 4 * n; return x; };
+    const verts = new Int16Array(nv * 3), edges = new ArrayBuffer(ne * 20), pt = new Int16Array(edges), by = new Uint8Array(edges);
+    for (let k = 0; k < 3; k++) { const x = ints(nv, 1); for (let i = 0; i < nv; i++) verts[i * 3 + k] = x[i]; }
+    const faces = ints(nt * 3, 1), from = ints(ne, 1), step = ints(ne);
+    for (let i = 0; i < ne; i++) {
+      const p = from[i] * 3, q = (from[i] + step[i]) * 3;
+      for (let k = 0; k < 3; k++) { pt[i * 10 + k] = verts[p + k]; pt[i * 10 + 3 + k] = verts[q + k]; }
+      for (let k = 0; k < 8; k++) by[i * 20 + 12 + k] = B[o + k * ne + i]; // the two normals, hard edge, colour
+    }
+    return { size: d.getFloat32(16, true), verts, faces, nf: nt * 3, edges, ne };
   }
 
   /* Returns draw(turn, colours, yaw, pitch), or null where WebGL is missing.
