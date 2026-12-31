@@ -123,6 +123,7 @@ window.CONTENT = {
   gallery: [
     { image: "images/decode/turret.jpg", caption: "The DECODE robot: turret and shooter" },
     { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BioBuzz Design E" },
+    { image: "images/decode/practice-field.jpg", caption: "The DECODE robot on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "Design E: the turret and flywheel" },
