@@ -39,19 +39,36 @@ window.CONTENT = {
              Use white lines on black or see-through; they flip to black
              lines by themselves when the page turns white.
      cad:    a real 3D model people can drag round. Claude makes these from CAD.
-     caption: the small line under the drawing.
+     year:   the small label above the title. Leave out for just a number.
+     caption: a small line under the drawing. Optional.
      awards: short chips under the drawing. Use [] for none.
      events: ["Event", "when", "result"], from ftcscout.org/teams/26587.
      explain: ["Heading", "text"] pairs behind a "Read how it works" button. Optional.
      The five story lines sit behind the "Read the build story" button. */
   projects: [
     {
+      title: "Incursion",
+      year: "FTC Robot Year 1",
+      summary: "",
+      model: "",
+      frames: [],
+      cad: "cad/incursion.bin",
+      text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
+      awards: [],
+      problem: "[What the robot had to do, and what made that hard.]",
+      first: "[Your first version.]",
+      failure: "[What went wrong, and how you found out.]",
+      change: "[What you changed, and why it worked.]",
+      result: "[How it performed afterwards, with a number.]",
+      photo: "", photoAlt: ""
+    },
+    {
       title: "Sandstorm",
-      summary: "Built to shoot balls quickly. 2025 to 2026 season. I was team captain, and I built, coded and drove it.",
+      year: "FTC Robot Year 2",
+      summary: "",
       model: "turret",
       frames: [],
       cad: "cad/sandstorm.bin",
-      caption: "The real CAD: shooter in red, intake in blue.",
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
       awards: ["Inspire Award 3rd place, UK Championship 2026", "Reach Award, East Qualifier 2026", "Finalist Alliance Captain, East Qualifier 2026"],
       events: [
@@ -68,11 +85,11 @@ window.CONTENT = {
     },
     {
       title: "GENESIS",
-      summary: "[Your role in the design.]",
+      year: "FTC Robot Year 3",
+      summary: "",
       model: "shooter",
       frames: [],
       cad: "cad/genesis.bin",
-      caption: "The real CAD: shooter in red, intake in blue.",
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
       awards: [],
       events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
@@ -103,7 +120,6 @@ window.CONTENT = {
       model: "",
       frames: Array.from({ length: 36 }, (_, i) => `images/swerve/s${String(i).padStart(2, "0")}.webp`),
       cad: "cad/swerve.bin",
-      caption: "The real CAD: driving in blue, steering in red.",
       text: "A swerve wheel can drive and steer at the same time, so a robot can move in any direction without turning its body. In this module, the shaft that drives the wheel runs through the middle of the pulley that steers it. That lets both motors stay fixed to the frame while the wheel turns underneath. The whole module measures 150 by 72 mm and is 113 mm tall.",
       awards: [],
       problem: "[Why you wanted a swerve drive, and what made it hard to fit.]",
@@ -119,7 +135,6 @@ window.CONTENT = {
       model: "",
       frames: [],
       cad: "cad/drone.bin",
-      caption: "The design model: propellers in red, guard in blue.",
       text: "This is a 5-inch quad with a full bumper. The frame is laser-cut birch, the body is 3D printed and the whole thing is held together with 60 steel screws. Smash a part and you cut or print a new one, then go again. It measures 345 by 345 mm, stands 102 mm tall and weighs about 860 g with its battery, estimated from the model.",
       awards: [],
       explain: [

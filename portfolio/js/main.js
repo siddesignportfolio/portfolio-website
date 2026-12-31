@@ -50,10 +50,10 @@
   const STEPS = [["problem", "The problem"], ["first", "First version"], ["failure", "What went wrong"], ["change", "What changed"], ["result", "Result"]];
   const n = C.projects.length;
   if ($("#journey")) {
-    $(".intro p").textContent = `Scroll to see ${["", "my best project", "two of my projects", "three of my best projects", "four of my best projects", "five of my best projects"][n] || n + " of my best projects"}.`;
+    $(".intro p").textContent = `Scroll to see ${["", "my best project", "two of my projects", "three of my best projects", "four of my best projects", "five of my best projects", "six of my best projects"][n] || n + " of my best projects"}.`;
     $("#journey .list").innerHTML = C.projects.map((p, i) => {
       const told = STEPS.filter(([k]) => p[k]);
-      return `<article class="build" id="${slug(p.title)}"><p class="num">0${i + 1}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
+      return `<article class="build" id="${slug(p.title)}"><p class="num${p.year ? " year" : ""}">${p.year ? t(p.year) : `0${i + 1}`}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
         <div class="turn">${p.frames.length ? `<img src="${esc(p.frames[0])}" alt="${esc(plain(p.title))}, shown turning">` : ""}${p.cad || !p.frames.length ? `<canvas tabindex="0" role="img" aria-label="${esc(plain(p.title))}, a 3D drawing. Use the arrow keys to turn it."></canvas>` : ""}</div>
         <p class="ill">${p.cad || p.frames.length ? t(p.caption || "") : "Illustration, not the actual build."}${p.cad || !p.frames.length ? `<span class="drag"> Drag to turn it.</span>` : ""}</p>
         ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
@@ -146,8 +146,8 @@
 
   /* ---- Builds turn as you scroll ---- */
   const hex = v => [1, 3, 5].map(i => parseInt(getComputedStyle(root).getPropertyValue(v).trim().slice(i, i + 2), 16) / 255);
-  const themed = {}; // colours for black and white pages, read once each
-  const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--red"), blue: hex("--blue") });
+  const themed = {}; // one line colour for the whole drawing: white on black pages, black on the white one
+  const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--ink"), blue: hex("--ink") });
   const turners = builds.map((b, i) => {
     const p = C.projects[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
     let draw = null, solid = false, yaw = 0, pitch = 0, spin = 0, held = null;
