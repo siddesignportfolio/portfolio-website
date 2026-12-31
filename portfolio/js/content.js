@@ -44,24 +44,8 @@ window.CONTENT = {
      The five story lines sit behind the "Read the build story" button. */
   projects: [
     {
-      title: "BioBuzz robot",
-      summary: "A turret robot for FTC 26587, Triple Six, that handles two sizes of ball. CAD design, December 2026. [Your role in the design.]",
-      model: "shooter",
-      frames: Array.from({ length: 48 }, (_, i) => `images/biobuzz/e${String(i).padStart(2, "0")}.webp`),
-      caption: "Design E, drawn from the CAD model",
-      text: "Design E fits in a 15 inch cube, collects balls from the flower, and fires both sizes from one flywheel. The shooter sits on a turret with 298 degrees of travel, so the robot can aim without turning its wheels.",
-      awards: [],
-      events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
-      problem: "BioBuzz uses two balls: pollen at 71 mm and nectar at 91 mm. The robot had to collect and shoot both, hold no more than four, and start inside a 15 inch cube.",
-      first: "An earlier design, B2, gave each ball its own turret and flywheel.",
-      failure: "Two turrets used all 8 motors and all 8 servos the rules allow, so there was nothing spare for anything else.",
-      change: "Design E has one shooter that adjusts. One servo moves the launch rails 22 mm so both balls get the same 6 mm squeeze, and a second servo sets the launch angle between 52 and 68 degrees.",
-      result: "It does the job with 6 servos instead of 8. The CAD passes 218 of 219 checks, with 1 warning. The next step is testing range and speed on a real robot.",
-      photo: "", photoAlt: ""
-    },
-    {
-      title: "DECODE robot",
-      summary: "A robot built to shoot balls quickly, for FTC 26587, Triple Six. 2025 to 2026 season. I was team captain, and I built, coded and drove it.",
+      title: "Sandstorm",
+      summary: "Our DECODE robot, built to shoot balls quickly, for FTC 26587, Triple Six. 2025 to 2026 season. I was team captain, and I built, coded and drove it.",
       model: "turret",
       frames: [],
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
@@ -76,6 +60,22 @@ window.CONTENT = {
       failure: "[What went wrong, and how you found out.]",
       change: "[What you changed, and why it worked.]",
       result: "[How it performed afterwards, with a number.]",
+      photo: "", photoAlt: ""
+    },
+    {
+      title: "GENESIS",
+      summary: "Our BIOBUZZ robot for FTC 26587, Triple Six, with a turret that handles two sizes of ball. CAD design, December 2026. [Your role in the design.]",
+      model: "shooter",
+      frames: Array.from({ length: 48 }, (_, i) => `images/biobuzz/e${String(i).padStart(2, "0")}.webp`),
+      caption: "Design E, drawn from the CAD model",
+      text: "Design E fits in a 15 inch cube, collects balls from the flower, and fires both sizes from one flywheel. The shooter sits on a turret with 298 degrees of travel, so the robot can aim without turning its wheels.",
+      awards: [],
+      events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
+      problem: "BioBuzz uses two balls: pollen at 71 mm and nectar at 91 mm. The robot had to collect and shoot both, hold no more than four, and start inside a 15 inch cube.",
+      first: "An earlier design, B2, gave each ball its own turret and flywheel.",
+      failure: "Two turrets used all 8 motors and all 8 servos the rules allow, so there was nothing spare for anything else.",
+      change: "Design E has one shooter that adjusts. One servo moves the launch rails 22 mm so both balls get the same 6 mm squeeze, and a second servo sets the launch angle between 52 and 68 degrees.",
+      result: "It does the job with 6 servos instead of 8. The CAD passes 218 of 219 checks, with 1 warning. The next step is testing range and speed on a real robot.",
       photo: "", photoAlt: ""
     },
     {
@@ -114,39 +114,34 @@ window.CONTENT = {
   open: {
     intro: "I share my code and CAD so other teams can learn from them, use them and make them better.",
     items: [
-      ["Code", "DECODE robot code", "Java for the Triple Six robot: driver control, autonomous routines, turret and flywheel. Built on the FTC SDK and Pedro Pathing.", "BSD 3-Clause Clear licence", "https://github.com/dave-siddharth/DECODE-V2"],
+      ["Code", "Sandstorm code", "Java for our DECODE robot: driver control, autonomous routines, turret and flywheel. Built on the FTC SDK and Pedro Pathing.", "BSD 3-Clause Clear licence", "https://github.com/dave-siddharth/DECODE-V2"],
       ["CAD", "Coaxial swerve module", "The full module: frame, belts, gears and wheel pod. Turn it around in 3D on GitHub, or download it.", "Simplified STL for viewing, 8.7 MB", "https://github.com/siddesignportfolio/portfolio-website/blob/main/portfolio/cad/coaxial-swerve.stl"]
     ]
   },
 
   /* Photos you scroll through in 3D. Landscape works best. 6 to 12 is good. */
   gallery: [
-    { image: "images/decode/turret.jpg", caption: "The DECODE robot: turret and shooter" },
-    { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BioBuzz Design E" },
-    { image: "images/decode/practice-field.jpg", caption: "The DECODE robot on the practice field" },
+    { image: "images/decode/turret.jpg", caption: "Sandstorm: turret and shooter" },
+    { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "GENESIS, Design E" },
+    { image: "images/decode/practice-field.jpg", caption: "Sandstorm on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
-    { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "Design E: the turret and flywheel" },
-    { image: "images/biobuzz/biobuzz-H_iso_front_left.jpg", caption: "Design H sorts the balls by size" },
+    { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "GENESIS: the turret and flywheel" },
     { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
-    { image: "images/biobuzz/biobuzz-E_intake.jpg", caption: "Design E: the intake roller" },
-    { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" },
-    { image: "images/biobuzz/biobuzz-G_iso_front_left.jpg", caption: "Design G, only 189 mm tall" },
-    { image: "images/biobuzz/biobuzz-E_section.jpg", caption: "Design E, cut in half" },
-    { image: "images/biobuzz/biobuzz-H_section_firing_nectar.jpg", caption: "Design H firing a nectar" }
+    { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" }
   ],
 
   /* Extra photos in a small grid after the gallery: ["images/a.jpg", ...] */
   moreImages: [],
 
   /* Type, tool, what you made with it, and optionally where pressing it goes:
-     a web address, or a project such as "#biobuzz-robot". */
+     a web address, or a project such as "#genesis". */
   skills: [
     ["Design", "Fusion", "[Something you modelled]"],
     ["Design", "Onshape", "[Something you modelled]"],
-    ["Design", "SolidCraft", "The BioBuzz robots for FTC 26587", "#biobuzz-robot"],
-    ["Code", "Android Studio", "Shooter code for the BioBuzz and DECODE robots: 4 balls in about 0.2 seconds", "#journey"],
+    ["Design", "SolidCraft", "GENESIS, the BIOBUZZ robot", "#genesis"],
+    ["Code", "Android Studio", "Shooter code for Sandstorm and GENESIS: 4 balls in about 0.2 seconds", "#journey"],
     ["Electronics", "PCBs", "[A board you made]"],
     ["Making", "3D printing", "Custom parts"],
     ["Making", "Laser cutting", "Panels"],
