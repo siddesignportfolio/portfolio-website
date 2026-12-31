@@ -126,6 +126,7 @@ window.CONTENT = {
     { image: "images/decode/practice-field.jpg", caption: "The DECODE robot on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
+    { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
     { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "Design E: the turret and flywheel" },
     { image: "images/biobuzz/biobuzz-H_iso_front_left.jpg", caption: "Design H sorts the balls by size" },
     { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
