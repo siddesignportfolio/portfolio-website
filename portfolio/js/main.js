@@ -27,7 +27,7 @@
     C.about.body = C.about.body.filter(Boolean);
     C.about.cards = C.about.cards.filter(c => c[0]);
     C.projects.forEach(p => p.awards = p.awards.filter(Boolean));
-    C.projects = C.projects.filter(p => p.title && (p.summary || p.text || p.result || p.frames.length));
+    C.projects = C.projects.filter(p => p.title && (p.summary || p.text || p.result || p.cad || p.frames.length));
     C.gallery = C.gallery.filter(g => g.image);
     C.skills = C.skills.filter(s => s[1]);
     C.open.items = C.open.items.filter(o => o[1]);
@@ -50,7 +50,7 @@
   const STEPS = [["problem", "The problem"], ["first", "First version"], ["failure", "What went wrong"], ["change", "What changed"], ["result", "Result"]];
   const n = C.projects.length;
   if ($("#journey")) {
-    $(".intro p").textContent = `Scroll to see ${["", "my best build", "two of my builds", "three of my best builds", "four of my best builds"][n] || n + " of my best builds"}.`;
+    $(".intro p").textContent = `Scroll to see ${["", "my best project", "two of my projects", "three of my best projects", "four of my best projects", "five of my best projects"][n] || n + " of my best projects"}.`;
     $("#journey .list").innerHTML = C.projects.map((p, i) => {
       const told = STEPS.filter(([k]) => p[k]);
       return `<article class="build" id="${slug(p.title)}"><p class="num">0${i + 1}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
@@ -59,6 +59,7 @@
         ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
         ${p.awards.length ? `<ul class="chips" aria-label="Awards">${p.awards.map(a => `<li>${t(a)}</li>`).join("")}</ul>` : ""}
         ${(p.events || []).length ? `<ul class="events" aria-label="Events">${p.events.map(e => `<li>${e.map(c => `<span>${t(c)}</span>`).join("")}</li>`).join("")}</ul>` : ""}
+        ${(p.explain || []).length ? `<details><summary class="pill">Read how it works</summary><div class="steps">${p.explain.map(([h, x]) => `<section><h4>${t(h)}</h4><p>${t(x)}</p></section>`).join("")}</div></details>` : ""}
         ${told.length ? `<details><summary class="pill">Read the build story</summary><div class="steps">${told.map(([k, l]) => `<section class="${k}"><h4>${l}</h4><p>${t(p[k])}</p></section>`).join("")}${p.photo ? picture(p.photo, p.photoAlt, "photo") : ""}</div></details>` : ""}
       </article>`;
     }).join("");

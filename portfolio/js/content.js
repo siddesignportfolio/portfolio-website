@@ -42,11 +42,12 @@ window.CONTENT = {
      caption: the small line under the drawing.
      awards: short chips under the drawing. Use [] for none.
      events: ["Event", "when", "result"], from ftcscout.org/teams/26587.
+     explain: ["Heading", "text"] pairs behind a "Read how it works" button. Optional.
      The five story lines sit behind the "Read the build story" button. */
   projects: [
     {
       title: "Sandstorm",
-      summary: "Our DECODE robot, built to shoot balls quickly, for FTC 26587, Triple Six. 2025 to 2026 season. I was team captain, and I built, coded and drove it.",
+      summary: "Built to shoot balls quickly. 2025 to 2026 season. I was team captain, and I built, coded and drove it.",
       model: "turret",
       frames: [],
       cad: "cad/sandstorm.bin",
@@ -67,7 +68,7 @@ window.CONTENT = {
     },
     {
       title: "GENESIS",
-      summary: "Our BIOBUZZ robot for FTC 26587, Triple Six. [Your role in the design.]",
+      summary: "[Your role in the design.]",
       model: "shooter",
       frames: [],
       cad: "cad/genesis.bin",
@@ -111,6 +112,26 @@ window.CONTENT = {
       change: "[What you changed, and why it worked.]",
       result: "[Has it been built? How fast does it drive and steer?]",
       photo: "", photoAlt: ""
+    },
+    {
+      title: "Drone",
+      summary: "Four 2207 motors, a plywood skeleton and armour all the way round. Built to take a hit. Design in progress.",
+      model: "",
+      frames: [],
+      cad: "cad/drone.bin",
+      caption: "The design model: propellers in red, guard in blue.",
+      text: "This is a 5-inch quad with a full bumper. The frame is laser-cut birch, the body is 3D printed and the whole thing is held together with 60 steel screws. Smash a part and you cut or print a new one, then go again. It measures 345 by 345 mm, stands 102 mm tall and weighs about 860 g with its battery, estimated from the model.",
+      awards: [],
+      explain: [
+        ["The skeleton", "Four arms of 6 mm birch plywood lock together in the middle, clamped between two plates by twelve steel screws. A plywood keel is glued on edge under every arm. It stiffens the arm and takes the landing. Every arm is its own part, so one bad crash costs one arm, not the whole frame."],
+        ["The armour", "A plywood guard runs all the way round, bolted to metal posts at the arm tips. The side bars lap over the front and back bars, and extra strips bring the guard up level with the blades. It is there to hit things before the propellers do. The top and bottom stay open, so hands stay well clear."],
+        ["The core", "A 3D printed PETG shell covers the electronics. Above it, a solid printed cradle grips the battery with two straps and bolts straight through to the metal standoffs in the frame. My S logo is set into the front and both sides in birch."],
+        ["The power", "Four 2207 motors spin 5-inch, three-blade propellers. A 4-cell, 1500 mAh lithium battery feeds a speed controller at the bottom of the stack, and the flight controller sits right above it. An ExpressLRS receiver takes the orders from the radio. No camera and no extras."],
+        ["The control", "The flight controller will be set up in Betaflight to hold the drone level, cap the tilt at 35 degrees and cap motor output at 70%. If the radio signal drops, the motors cut out."],
+        ["The build", "Cut the plywood and print the body. Glue the keels, then bolt the arms between the plates. Mount the motors, solder the electronics and hunt for short circuits before any battery goes near it. Prove everything works with the propellers off. Then the shell, the cradle and the guard go on. Propellers last."]
+      ],
+      problem: "", first: "", failure: "", change: "", result: "",
+      photo: "", photoAlt: ""
     }
   ],
 
@@ -127,14 +148,15 @@ window.CONTENT = {
   /* Photos you scroll through in 3D. Landscape works best. 6 to 12 is good. */
   gallery: [
     { image: "images/decode/turret.jpg", caption: "Sandstorm: turret and shooter" },
-    { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BIOBUZZ concept, Design E" },
+    { image: "images/drone/drone-hero.jpg", caption: "Drone: design render" },
     { image: "images/decode/practice-field.jpg", caption: "Sandstorm on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
-    { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "BIOBUZZ concept: turret and flywheel" },
+    { image: "images/drone/drone-detail.jpg", caption: "Drone: birch logo and battery cradle" },
     { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
-    { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" }
+    { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" },
+    { image: "images/drone/drone-rear.jpg", caption: "Drone from behind" }
   ],
 
   /* Extra photos in a small grid after the gallery: ["images/a.jpg", ...] */
