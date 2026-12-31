@@ -91,15 +91,42 @@ window.CONTENT = {
       change: "[What you changed, and why it worked.]",
       result: "[What it can do now.]",
       photo: "", photoAlt: ""
+    },
+    {
+      title: "Coaxial swerve",
+      summary: "A swerve drive module I designed for FIRST Tech Challenge. [Month and year, and the CAD program.]",
+      model: "",
+      frames: Array.from({ length: 36 }, (_, i) => `images/swerve/s${String(i).padStart(2, "0")}.webp`),
+      caption: "Drawn from the CAD model: driving in blue, steering in red",
+      text: "A swerve wheel can drive and steer at the same time, so a robot can move in any direction without turning its body. In this module, the shaft that drives the wheel runs through the middle of the pulley that steers it. That lets both motors stay fixed to the frame while the wheel turns underneath. The whole module measures 150 by 72 mm and is 113 mm tall.",
+      awards: [],
+      problem: "[Why you wanted a swerve drive, and what made it hard to fit.]",
+      first: "[Your first version.]",
+      failure: "[What went wrong, and how you found out.]",
+      change: "[What you changed, and why it worked.]",
+      result: "[Has it been built? How fast does it drive and steer?]",
+      photo: "", photoAlt: ""
     }
   ],
+
+  /* OPEN SOURCE: type, name, what it is, licence or status, and where pressing
+     it goes (a web address, or a project such as "#coaxial-swerve"). */
+  open: {
+    intro: "I share my code and CAD so other teams can learn from them, use them and make them better.",
+    items: [
+      ["Code", "DECODE robot code", "Java for the Triple Six robot: driver control, autonomous routines, turret and flywheel. Built on the FTC SDK and Pedro Pathing.", "BSD 3-Clause Clear licence", "https://github.com/dave-siddharth/DECODE-V2"],
+      ["CAD", "Coaxial swerve module", "The full module: frame, belts, gears and wheel pod.", "Files coming soon", "#coaxial-swerve"]
+    ]
+  },
 
   /* Photos you scroll through in 3D. Landscape works best. 6 to 12 is good. */
   gallery: [
     { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BioBuzz Design E" },
+    { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "Design E: the turret and flywheel" },
     { image: "images/biobuzz/biobuzz-H_iso_front_left.jpg", caption: "Design H sorts the balls by size" },
     { image: "images/biobuzz/biobuzz-E_intake.jpg", caption: "Design E: the intake roller" },
+    { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" },
     { image: "images/biobuzz/biobuzz-G_iso_front_left.jpg", caption: "Design G, only 189 mm tall" },
     { image: "images/biobuzz/biobuzz-E_section.jpg", caption: "Design E, cut in half" },
     { image: "images/biobuzz/biobuzz-H_section_firing_nectar.jpg", caption: "Design H firing a nectar" },

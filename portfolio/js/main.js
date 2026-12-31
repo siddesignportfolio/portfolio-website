@@ -30,10 +30,12 @@
     C.projects = C.projects.filter(p => p.title && (p.summary || p.text || p.result || p.frames.length));
     C.gallery = C.gallery.filter(g => g.image);
     C.skills = C.skills.filter(s => s[1]);
+    C.open.items = C.open.items.filter(o => o[1]);
     C.contact.links = C.contact.links.filter(l => l[0] && l[1]);
     if (!C.projects.length) drop("journey");
     if (!C.contact.email && !C.contact.pdf && !C.contact.links.length) drop("contact");
   }
+  if (!C.open.items.length) { drop("open-source"); $(".fly-foot .pill")?.remove(); }
   if (!C.gallery.length) { drop("gallery"); $(".end")?.remove(); }
 
   /* ---- Fill the page ---- */
@@ -48,7 +50,7 @@
   const STEPS = [["problem", "The problem"], ["first", "First version"], ["failure", "What went wrong"], ["change", "What changed"], ["result", "Result"]];
   const n = C.projects.length;
   if ($("#journey")) {
-    $(".intro p").textContent = `Scroll to see ${["", "my best build", "two of my builds", "three of my best builds"][n] || n + " of my best builds"}.`;
+    $(".intro p").textContent = `Scroll to see ${["", "my best build", "two of my builds", "three of my best builds", "four of my best builds"][n] || n + " of my best builds"}.`;
     $("#journey .list").innerHTML = C.projects.map((p, i) => {
       const told = STEPS.filter(([k]) => p[k]);
       return `<article class="build" id="${slug(p.title)}"><p class="num">0${i + 1}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
@@ -65,6 +67,10 @@
   if (N) {
     $(".gallery").innerHTML = C.gallery.map((g, i) => `<figure>${g.image ? `<button class="zoom" data-i="${i}" aria-label="Enlarge: ${esc(plain(g.caption))}">${picture(g.image, "")}</button>` : picture("")}<figcaption><span>${t(g.caption)}</span><span>${i + 1} / ${N}</span></figcaption></figure>`).join("");
     $(".more").innerHTML = C.moreImages.map(s => picture(s, "")).join("");
+  }
+  if ($("#open-source")) {
+    $(".lead").innerHTML = t(C.open.intro);
+    $(".share").innerHTML = C.open.items.map(([a, b, c, d, u]) => `<li><em>${t(a)}</em><strong>${label(b, u)}</strong><span>${t(c)}</span>${d ? `<small>${t(d)}</small>` : ""}</li>`).join("");
   }
   $(".tools").innerHTML = C.skills.map(([a, b, c, u]) => `<li><em>${t(a)}</em><strong>${label(b, u)}</strong>${c ? `<span>${t(c)}</span>` : ""}</li>`).join("");
   const todo = a => `<button class="slot add" data-add="${esc(plain(a))}">${esc(plain(a))}</button>`;
@@ -119,7 +125,8 @@
   /* ---- Journey: the page fades from black to white, one shade per build ---- */
   const shade = $("#shade"), builds = $$(".build"), stops = [[7, 8, 10], [58, 59, 65], [236, 236, 234]], black = [7, 7, 8];
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-  const tone = i => { const p = n > 1 ? i / (n - 1) * 2 : 0, k = Math.min(1, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
+  const tone = i => { const p = i && i === n - 1 ? 2 : i / Math.max(1, n - 2), // only the last build is on white, so text stays readable
+     k = Math.min(1, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
   let paper = black, day = false;
   function setShade() {
     if (!builds.length) return;
