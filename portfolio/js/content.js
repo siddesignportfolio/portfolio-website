@@ -79,7 +79,7 @@ window.CONTENT = {
     },
     {
       title: "JARVIS",
-      summary: "An AI agent I made that manages my 3D printers and my calendar. [Month and year.]",
+      summary: "An AI agent I made that manages my day, my calendar and my 3D printers, and creates workflows. [Month and year.]",
       model: "rings",
       frames: [],
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
