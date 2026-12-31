@@ -168,6 +168,8 @@ figcaption span:last-child { font-variant-numeric: tabular-nums; white-space: no
 .email > * { display: inline-block; background: var(--flood); color: #fff; border-radius: 99px; padding: 16px 34px; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .email > :hover { background: #fff; color: #000; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.logo { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; }
+.logo svg { width: 24px; height: 24px; }
 .links .slot { border-radius: 99px; padding: 9px 20px; font-size: 16px; }
 .links .slot:hover { background: var(--ink); color: var(--paper); }
 footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding: 26px 0 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; font-size: 16px; color: var(--soft); }
