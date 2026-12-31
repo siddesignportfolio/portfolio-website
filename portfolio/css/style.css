@@ -136,6 +136,16 @@ summary::after { content: "+"; margin-left: 10px; } [open] > summary::after { co
 .steps { max-width: 62ch; margin: 32px auto 0; text-align: left; display: grid; gap: 26px; }
 h4 { font-size: 20px; line-height: 1.3; margin-bottom: .3em; color: var(--ink); }
 .failure h4 { color: var(--red); } .change h4 { color: var(--blue); }
+/* Mini projects, side by side */
+.minis { padding: clamp(150px, 24vh, 260px) var(--pad) 0; text-align: center; }
+.minis .lettered { justify-content: center; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 72px clamp(32px, 5vw, 80px); align-items: start; max-width: 1240px; margin: clamp(56px, 9vh, 96px) auto 0; }
+.pair > :only-child { grid-column: 1 / -1; }
+.mini { min-width: 0; scroll-margin-top: 40px; }
+.mini h3 { font-size: clamp(28px, 3.1vw, 44px); }
+.mini .sub { min-height: 3.2em; }
+.mini .turn { height: clamp(300px, 44vh, 420px); }
+.mini .words { text-align: left; }
 .photo { width: 100%; margin-top: 18px; border-radius: 14px; }
 .end { text-align: center; color: var(--soft); padding: 46vh var(--pad) 24vh; }
 
@@ -218,7 +228,8 @@ footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding: 26p
   .tools li { min-height: 160px; }
   .share { grid-template-columns: 1fr; } .share li { min-height: 210px; }
   .fly.on figure { width: 80vw; }
-  .turn { height: min(100vw, 56vh); }
+  .turn, .mini .turn { height: min(100vw, 56vh); }
+  .pair { grid-template-columns: 1fr; } .mini .sub { min-height: 0; }
   .more { grid-template-columns: repeat(2, 1fr); }
   .events li { grid-template-columns: 1fr auto; } .events span:last-child { grid-column: 1 / -1; }
 }
