@@ -22,7 +22,7 @@ window.CONTENT = {
     portraitAlt: "Siddharth Dave in safety glasses, kneeling beside the Triple Six robot at a competition",
     /* Title, detail, and where pressing the card goes. */
     cards: [
-      ["FTC 26587", "Triple Six, FIRST Tech Challenge. DECODE and BIOBUZZ seasons. Team captain, builder, coder and driver.", "https://ftcscout.org/teams/26587"],
+      ["FTC 26587", "Triple Six, FIRST Tech Challenge. INTO THE DEEP, DECODE and BIOBUZZ seasons. Team captain, builder, coder and driver.", "https://ftcscout.org/teams/26587"],
       ["FTC 39765", "Frontier team, FIRST Tech Challenge. [Your role]", "https://ftcscout.org/teams/39765"],
       ["FRC 11784", "FIRST Robotics Competition. [Your role and seasons]", "https://www.thebluealliance.com/team/11784"],
       ["CAD", "Fusion, Onshape, SolidCraft", "#skills"],
