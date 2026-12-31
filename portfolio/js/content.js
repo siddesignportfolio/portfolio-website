@@ -38,6 +38,7 @@ window.CONTENT = {
              ["images/bot-01.png", "images/bot-02.png", ...]
              Use white lines on black or see-through; they flip to black
              lines by themselves when the page turns white.
+     cad:    a real 3D model people can drag round. Claude makes these from CAD.
      caption: the small line under the drawing.
      awards: short chips under the drawing. Use [] for none.
      events: ["Event", "when", "result"], from ftcscout.org/teams/26587.
@@ -64,10 +65,10 @@ window.CONTENT = {
     },
     {
       title: "GENESIS",
-      summary: "Our BIOBUZZ robot for FTC 26587, Triple Six, with a turret that handles two sizes of ball. CAD design, December 2026. [Your role in the design.]",
+      summary: "Our BIOBUZZ robot for FTC 26587, Triple Six. [Your role in the design.]",
       model: "shooter",
       frames: Array.from({ length: 48 }, (_, i) => `images/biobuzz/e${String(i).padStart(2, "0")}.webp`),
-      caption: "Design E, drawn from the CAD model",
+      caption: "Design E, one of my BIOBUZZ concepts",
       text: "Design E fits in a 15 inch cube, collects balls from the flower, and fires both sizes from one flywheel. The shooter sits on a turret with 298 degrees of travel, so the robot can aim without turning its wheels.",
       awards: [],
       events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
@@ -97,7 +98,8 @@ window.CONTENT = {
       summary: "A swerve drive module I designed for FIRST Tech Challenge. [Month and year, and the CAD program.]",
       model: "",
       frames: Array.from({ length: 36 }, (_, i) => `images/swerve/s${String(i).padStart(2, "0")}.webp`),
-      caption: "Drawn from the CAD model: driving in blue, steering in red",
+      cad: "cad/coaxial-swerve.bin",
+      caption: "The real CAD: driving in blue, steering in red.",
       text: "A swerve wheel can drive and steer at the same time, so a robot can move in any direction without turning its body. In this module, the shaft that drives the wheel runs through the middle of the pulley that steers it. That lets both motors stay fixed to the frame while the wheel turns underneath. The whole module measures 150 by 72 mm and is 113 mm tall.",
       awards: [],
       problem: "[Why you wanted a swerve drive, and what made it hard to fit.]",
@@ -122,12 +124,12 @@ window.CONTENT = {
   /* Photos you scroll through in 3D. Landscape works best. 6 to 12 is good. */
   gallery: [
     { image: "images/decode/turret.jpg", caption: "Sandstorm: turret and shooter" },
-    { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "GENESIS, Design E" },
+    { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BIOBUZZ concept, Design E" },
     { image: "images/decode/practice-field.jpg", caption: "Sandstorm on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
-    { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "GENESIS: the turret and flywheel" },
+    { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "BIOBUZZ concept: turret and flywheel" },
     { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
     { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" }
   ],
@@ -139,8 +141,8 @@ window.CONTENT = {
      a web address, or a project such as "#genesis". */
   skills: [
     ["Design", "Fusion", "[Something you modelled]"],
-    ["Design", "Onshape", "[Something you modelled]"],
-    ["Design", "SolidCraft", "GENESIS, the BIOBUZZ robot", "#genesis"],
+    ["Design", "Onshape", "Sandstorm and GENESIS", "#journey"],
+    ["Design", "SolidCraft", "BIOBUZZ robot concepts"],
     ["Code", "Android Studio", "Shooter code for Sandstorm and GENESIS: 4 balls in about 0.2 seconds", "#journey"],
     ["Electronics", "PCBs", "[A board you made]"],
     ["Making", "3D printing", "Custom parts"],

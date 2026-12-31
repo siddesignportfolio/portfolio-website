@@ -54,8 +54,8 @@
     $("#journey .list").innerHTML = C.projects.map((p, i) => {
       const told = STEPS.filter(([k]) => p[k]);
       return `<article class="build" id="${slug(p.title)}"><p class="num">0${i + 1}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
-        <div class="turn">${p.frames.length ? `<img src="${esc(p.frames[0])}" alt="${esc(plain(p.title))}, shown turning">` : `<canvas aria-hidden="true"></canvas>`}</div>
-        ${p.frames.length ? (p.caption ? `<p class="ill">${t(p.caption)}</p>` : "") : '<p class="ill">Illustration, not the actual build</p>'}
+        <div class="turn">${p.frames.length ? `<img src="${esc(p.frames[0])}" alt="${esc(plain(p.title))}, shown turning">` : ""}${p.cad || !p.frames.length ? `<canvas tabindex="0" role="img" aria-label="${esc(plain(p.title))}, a 3D drawing. Use the arrow keys to turn it."></canvas>` : ""}</div>
+        <p class="ill">${p.cad || p.frames.length ? t(p.caption || "") : "Illustration, not the actual build."}${p.cad || !p.frames.length ? `<span class="drag"> Drag to turn it.</span>` : ""}</p>
         ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
         ${p.awards.length ? `<ul class="chips" aria-label="Awards">${p.awards.map(a => `<li>${t(a)}</li>`).join("")}</ul>` : ""}
         ${(p.events || []).length ? `<ul class="events" aria-label="Events">${p.events.map(e => `<li>${e.map(c => `<span>${t(c)}</span>`).join("")}</li>`).join("")}</ul>` : ""}
@@ -149,10 +149,31 @@
   const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--red"), blue: hex("--blue") });
   const turners = builds.map((b, i) => {
     const p = C.projects[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
+    let draw = null, solid = false, yaw = 0, pitch = 0, spin = 0, held = null;
+    const drop = () => { cv.remove(); $(".drag", b)?.remove(); }, near = (f, el) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: "200% 0px" }).observe(el);
+    if (cv && p.cad) near(() => { // the real CAD loads only as the build comes near
+      draw = window.lineModel(cv, "", p.cad, ok => { solid = ok; if (ok) box.classList.add("solid"); else { draw = null; drop(); } now = null; wake(); });
+      if (!draw) drop();
+    }, box);
+    else if (cv) { draw = window.lineModel(cv, p.model); solid = !!draw; if (!draw) { box.remove(); $(".ill", b)?.remove(); return null; } }
+    if (cv) { // drag, or use the arrow keys, to turn it by hand
+      const tilt = v => { pitch = clamp(pitch + v, -1.5, 1.15); };
+      cv.addEventListener("pointerdown", e => { if (e.button) return; held = [e.clientX, e.clientY]; spin = 0; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", e => {
+        if (!held) return;
+        const dx = (e.clientX - held[0]) * .009; yaw += dx; spin = dx * 30;
+        if (e.pointerType !== "touch") tilt((e.clientY - held[1]) * .007);
+        held = [e.clientX, e.clientY]; wake();
+      });
+      for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { held = null; wake(); });
+      cv.addEventListener("dblclick", () => { yaw = pitch = spin = 0; wake(); });
+      cv.addEventListener("keydown", e => {
+        const k = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key];
+        if (k) { e.preventDefault(); yaw += k[0]; tilt(k[1]); wake(); }
+      });
+    }
     const cache = []; // load the turning views only as the build comes near
-    if (img) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); p.frames.forEach(s => { const m = new Image(); m.src = s; cache.push(m); }); } }, { rootMargin: "200% 0px" }).observe(box);
-    const draw = cv && window.lineModel(cv, p.model);
-    if (cv && !draw) { box.remove(); $(".ill", b)?.remove(); return null; }
+    if (img && !p.cad) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); p.frames.forEach(s => { const m = new Image(); m.src = s; cache.push(m); }); } }, { rootMargin: "200% 0px" }).observe(box);
     let now = null, shown = -1;
     return dt => {
       const r = box.getBoundingClientRect();
@@ -160,9 +181,10 @@
       const to = still ? .1 : (innerHeight - r.top) / (innerHeight + r.height);
       now = now === null ? to : now + (to - now) * (1 - Math.exp(-8 * dt));
       if (Math.abs(to - now) < .0002) now = to;
-      if (img) { const k = Math.floor(clamp(now, 0, .9999) * p.frames.length); if (k !== shown) img.src = p.frames[shown = k]; }
-      else draw(now, { ...inks(), fill: paper.map(v => v / 255 * (day ? .95 : .62)) });
-      return now !== to;
+      if (!held && spin) { yaw += spin * dt; spin *= Math.exp(-4 * dt); if (Math.abs(spin) < .02) spin = 0; }
+      if (img && !solid) { const k = Math.floor(clamp(now, 0, .9999) * p.frames.length); if (k !== shown) img.src = p.frames[shown = k]; }
+      else if (solid) draw(now, { ...inks(), fill: paper.map(v => v / 255 * (day ? .95 : .62)) }, yaw, pitch);
+      return now !== to || spin !== 0;
     };
   }).filter(Boolean);
 
@@ -202,18 +224,13 @@
   $$("details").forEach(d => d.addEventListener("toggle", wake));
   wake();
 
-  /* ---- Drifting dust, which gathers into the initials after the hero ---- */
-  const dust = $("#dust"), g2 = dust.getContext("2d"), form = $("#form"), GATHER = 520;
-  const marks = []; // points along the initials, in lettering units
-  let wide = 0;
-  for (const w of C.name.toUpperCase().split(/\s+/)) {
-    const gl = window.Lettering.G[w[0]]; if (!gl) continue;
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", gl[1]);
-    const len = p.getTotalLength();
-    for (let s = 0; s < len; s += .08) { const q = p.getPointAtLength(s); marks.push([q.x + wide, q.y]); }
-    wide += gl[0] + 3.4;
+  /* ---- Drifting dust, which gathers into the logo after the hero ---- */
+  const dust = $("#dust"), g2 = dust.getContext("2d"), form = $("#form"), GATHER = 1100;
+  const marks = [], wide = 11.9; // points inside the logo, scaled to 10 units tall
+  {
+    const logo = new Path2D($(".brand path").getAttribute("d")), pen = document.createElement("canvas").getContext("2d");
+    for (let y = 309; y <= 771; y += 9) for (let x = 265; x <= 816; x += 9) if (pen.isPointInPath(logo, x, y)) marks.push([(x - 265) * 10 / 462, (y - 309) * 10 / 462]);
   }
-  wide -= 3.4;
   let W, H, dots = [], few = 0;
   const paintDust = () => {
     g2.clearRect(0, 0, W, H);
@@ -236,7 +253,7 @@
     dust.width = W * q; dust.height = H * q; g2.setTransform(q, 0, 0, q, 0, 0);
     few = Math.min(170, W * H / 8000 | 0);
     dots = Array.from({ length: GATHER }, () => {
-      const m = marks[Math.random() * marks.length | 0] || [0, 0], j = () => (Math.random() - .5) * 1.1;
+      const m = marks[Math.random() * marks.length | 0] || [0, 0], j = () => (Math.random() - .5) * .22;
       return { x: Math.random() * W, y: Math.random() * H, z: Math.random(), m: [m[0] + j(), m[1] + j()], c: ["#ff5342", "#58a6ff"][Math.random() * 28 | 0] || "#fff", vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22 };
     });
     paintDust();

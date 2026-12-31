@@ -160,8 +160,20 @@
   const Rx = t => [1, 0, 0, 0, 0, cos(t), sin(t), 0, 0, -sin(t), cos(t), 0, 0, 0, 0, 1];
   const Ry = t => [cos(t), 0, -sin(t), 0, 0, 1, 0, 0, sin(t), 0, cos(t), 0, 0, 0, 0, 1];
 
-  /* Returns draw(turn, colours), or null where WebGL is missing. */
-  window.lineModel = function (canvas, name) {
+  /* A CAD model packed by the site's converter: points, faces, then edges with
+     the normals either side, so rounded parts keep their outline as they turn. */
+  async function readCad(url) {
+    const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+    const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), d = new DataView(b);
+    const nv = d.getUint32(4, true), nt = d.getUint32(8, true), ne = d.getUint32(12, true);
+    let o = 20; const cut = n => { const x = new Uint8Array(b, o, n); o += n; return x; };
+    const verts = cut(nv * 6); if (nv % 2) o += 2;
+    return { size: d.getFloat32(16, true), verts, faces: cut(nt * 12), nf: nt * 3, edges: cut(ne * 20), ne };
+  }
+
+  /* Returns draw(turn, colours, yaw, pitch), or null where WebGL is missing.
+     Give a cad address to show that model instead of a built-in one. */
+  window.lineModel = function (canvas, name, cad, ready) {
     const gl = canvas.getContext("webgl", { antialias: true, alpha: true });
     if (!gl) return null;
     const prog = (v, f) => {
@@ -169,20 +181,54 @@
       for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
       gl.linkProgram(p); return p;
     };
-    const line = prog(VS, FS), face = prog(VF, FF), model = (MODELS[name] || MODELS.shooter)();
-    const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
-    for (const p of model.parts) { p.fb = buf(p.f); p.eb = buf(p.e); p.fn = p.f.length / 3; p.en = p.e.length / 16; p.f = p.e = null; }
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     const U = (p, n) => gl.getUniformLocation(p, n);
-    const attr = (p, n, size, stride, off) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); };
-
-    return function draw(turn, col) {
+    const size = () => {
       const q = Math.min(2, devicePixelRatio || 1), W = Math.round(canvas.clientWidth * q), H = Math.round(canvas.clientHeight * q);
-      if (!W || !H) return;
+      if (!W || !H) return null;
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      const view = mul(T(0, 0, -62), mul(Rx(.36), mul(Ry(-.62 + (turn - .5) * 2 * PI * 1.15), T(0, -model.y, 0))));
-      const zoom = Math.min(H / 23.5, W / 26) * 62 * 2;
+      return { q, W, H, zoom: Math.min(H / 23.5, W / 26) * 62 * 2 };
+    };
+    const look = (turn, yaw, pitch, y) => mul(T(0, 0, -62), mul(Rx(.36 + pitch), mul(Ry(-.62 + (turn - .5) * 2 * PI * 1.15 + yaw), T(0, -y, 0))));
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    const face = prog(VF, FF);
+
+    if (cad) {
+      const many = gl.getExtension("ANGLE_instanced_arrays");
+      if (!many || !gl.getExtension("OES_element_index_uint") || !window.DecompressionStream) return null;
+      const line = prog(VS.replace("attribute vec4 k;", "attribute vec2 e,g;").replace("void main(){", "void main(){vec4 k=vec4(e,g);").replace(".0035", ".0011"), FS);
+      let m = null;
+      const put = (type, data) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, gl.STATIC_DRAW); return b; };
+      readCad(cad).then(c => {
+        m = { ...c, vb: put(gl.ARRAY_BUFFER, c.verts), ib: put(gl.ELEMENT_ARRAY_BUFFER, c.faces), eb: put(gl.ARRAY_BUFFER, c.edges), cb: put(gl.ARRAY_BUFFER, new Float32Array([-1, 0, 1, 0, -1, 1, -1, 1, 1, 0, 1, 1])) };
+        m.verts = m.faces = m.edges = null; ready(true);
+      }).catch(e => { console.warn(e); ready(false); });
+      const at = (p, n, size, type, norm, stride, off, each) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, type, norm, stride, off); many.vertexAttribDivisorANGLE(l, each); };
+      return function draw(turn, col, yaw = 0, pitch = 0) {
+        const s = m && size(); if (!s) return;
+        const k = m.size, M = mul(look(turn, yaw, pitch, 0), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1]);
+        const set = p => { for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i); gl.useProgram(p); gl.uniform3f(U(p, "V"), s.zoom, 30, 100); gl.uniform2f(U(p, "R"), s.W, s.H); gl.uniformMatrix4fv(U(p, "M"), false, M); };
+        set(face); gl.uniform3f(U(face, "F"), ...col.fill);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); at(face, "a", 3, gl.SHORT, true, 6, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.drawElements(gl.TRIANGLES, m.nf, gl.UNSIGNED_INT, 0);
+        set(line); gl.uniform1f(U(line, "L"), s.q * (s.W / s.q < 500 ? .7 : .95));
+        gl.uniform3f(U(line, "I"), ...col.ink); gl.uniform3f(U(line, "X"), ...col.red); gl.uniform3f(U(line, "B"), ...col.blue);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.cb); at(line, "e", 2, gl.FLOAT, false, 8, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.eb);
+        at(line, "a", 3, gl.SHORT, true, 20, 0, 1); at(line, "b", 3, gl.SHORT, true, 20, 6, 1);
+        at(line, "n", 3, gl.BYTE, true, 20, 12, 1); at(line, "m", 3, gl.BYTE, true, 20, 15, 1); at(line, "g", 2, gl.UNSIGNED_BYTE, false, 20, 18, 1);
+        many.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, m.ne);
+      };
+    }
+
+    const line = prog(VS, FS), model = (MODELS[name] || MODELS.shooter)();
+    const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+    for (const p of model.parts) { p.fb = buf(p.f); p.eb = buf(p.e); p.fn = p.f.length / 3; p.en = p.e.length / 16; p.f = p.e = null; }
+    const attr = (p, n, size, stride, off) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); };
+
+    return function draw(turn, col, yaw = 0, pitch = 0) {
+      const s = size(); if (!s) return;
+      const { q, W, H, zoom } = s, view = look(turn, yaw, pitch, model.y);
       const at = p => { const s = p.spin; return s ? mul(view, mul(T(...s.at), mul((s.axis === "x" ? Rx : Ry)(turn * s.rate), T(...s.at.map(v => -v))))) : view; };
       const set = p => { gl.useProgram(p); gl.uniform3f(U(p, "V"), zoom, 30, 100); gl.uniform2f(U(p, "R"), W, H); };
       set(face); gl.uniform3f(U(face, "F"), ...col.fill);
