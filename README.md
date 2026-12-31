@@ -5,7 +5,7 @@ A static site: plain HTML, CSS and JavaScript. Nothing to install or build.
 ## Edit it
 - All words, pictures and links are in `js/content.js`. Text in `[square brackets]` is a slot to fill.
 - Put pictures in `images/`, then refer to them as `"images/name.jpg"`. Keep each under about 500 KB.
-- To use your own project drawings, set `images: { v1: "...", v2: "..." }` on a project. The three built-in drawings are examples.
+- To show your own robot turning, export 12 to 36 pictures from CAD while rotating it and list them in the project's `frames`. The built-in 3D models are illustrations.
 - Open `index.html` in a browser to preview. A note at the bottom right counts the slots left.
 - Unfilled slots, empty picture frames and sections with nothing in them are left out online. Add `?live` to the address to see the public version on your computer.
 
@@ -32,6 +32,6 @@ A static site: plain HTML, CSS and JavaScript. Nothing to install or build.
 - `js/content.js`: the content
 - `js/lettering.js`: the single-stroke alphabet used for the name and headings
 - `js/arm.js`: the arm that writes the name (two-link inverse kinematics)
-- `js/drawings.js`: the gripper, drive base and gear train
+- `js/models.js`: the 3D line models that turn as you scroll
 - `js/main.js`: builds the page and runs the scrolling
 - `css/style.css`: the design

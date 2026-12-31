@@ -1,0 +1,221 @@
+(function () {
+  const C = window.CONTENT, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const t = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="slot">$1</span>');   // [prompt] -> shaded slot
+  const empty = s => !s || /^\[.*\]$/.test(s);
+  const plain = s => s.replace(/[\[\]]/g, "");
+  const slug = s => plain(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const web = u => /^https?:/i.test(u || "");
+  /* A card is pressable all over when it has somewhere to go. */
+  const label = (name, u) => web(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t(name)}</a>` : /^#/.test(u || "") ? `<a href="${esc(u)}">${t(name)}</a>` : t(name);
+  const picture = (src, alt, cls = "") => src
+    ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy">`
+    : `<div class="frame ${cls}" role="img" aria-label="Picture to be added"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100"/></svg></div>`;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = v => v * v * (3 - 2 * v);
+
+  /* ---- Online, leave out anything still in [brackets]. Add ?live to the
+     address on your own computer to see what visitors will see. ---- */
+  const local = ["localhost", "127.0.0.1", ""].includes(location.hostname);
+  const live = !local || new URLSearchParams(location.search).has("live");
+  const drop = id => { $("#" + id).remove(); $$(`a[href="#${id}"]`).forEach(a => (a.closest("li") || a).remove()); };
+  if (live) {
+    const clean = v => typeof v === "string" ? v.replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim()
+      : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+    Object.assign(C, clean(C));
+    C.about.body = C.about.body.filter(Boolean);
+    C.about.cards = C.about.cards.filter(c => c[0]);
+    C.projects.forEach(p => p.awards = p.awards.filter(Boolean));
+    C.projects = C.projects.filter(p => p.title && (p.summary || p.text || p.result || p.frames.length));
+    C.gallery = C.gallery.filter(g => g.image);
+    C.skills = C.skills.filter(s => s[1]);
+    C.contact.links = C.contact.links.filter(l => l[0] && l[1]);
+    if (!C.projects.length) drop("journey");
+    if (!C.contact.email && !C.contact.pdf && !C.contact.links.length) drop("contact");
+  }
+  if (!C.gallery.length) { drop("gallery"); $(".end")?.remove(); }
+
+  /* ---- Fill the page ---- */
+  $(".brand").textContent = C.name;
+  $(".hero h1").textContent = C.name;
+  $(".hero-text").insertAdjacentHTML("afterbegin", `<p class="role">${t(C.role)}</p><p>${t(C.heroLine)}</p>`);
+  $(".about").innerHTML = (C.about.portrait || !live ? picture(C.about.portrait, C.about.portraitAlt, "portrait") : "") +
+    `<div><h2 data-letter="About me"></h2>${C.about.body.map(p => `<p>${t(p)}</p>`).join("")}
+    <ul class="cards">${C.about.cards.map(([a, b, u]) => `<li><strong>${label(a, u)}</strong>${b ? `<span>${t(b)}</span>` : ""}</li>`).join("")}</ul></div>`;
+
+  const STEPS = [["problem", "The problem"], ["first", "First version"], ["failure", "What went wrong"], ["change", "What changed"], ["result", "Result"]];
+  const n = C.projects.length;
+  if ($("#journey")) {
+    $(".intro p").textContent = `Scroll to see ${["", "my best build", "two of my builds", "three of my best builds"][n] || n + " of my best builds"}.`;
+    $("#journey .list").innerHTML = C.projects.map((p, i) => {
+      const told = STEPS.filter(([k]) => p[k]);
+      return `<article class="build" id="${slug(p.title)}"><p class="num">0${i + 1}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
+        <div class="turn">${p.frames.length ? `<img src="${esc(p.frames[0])}" alt="${esc(plain(p.title))}, shown turning">` : `<canvas aria-hidden="true"></canvas>`}</div>
+        ${p.frames.length ? (p.caption ? `<p class="ill">${t(p.caption)}</p>` : "") : '<p class="ill">Illustration, not the actual build</p>'}
+        ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
+        ${p.awards.length ? `<ul class="chips" aria-label="Awards">${p.awards.map(a => `<li>${t(a)}</li>`).join("")}</ul>` : ""}
+        ${(p.events || []).length ? `<ul class="events" aria-label="Events">${p.events.map(e => `<li>${e.map(c => `<span>${t(c)}</span>`).join("")}</li>`).join("")}</ul>` : ""}
+        ${told.length ? `<details><summary class="pill">Read the build story</summary><div class="steps">${told.map(([k, l]) => `<section class="${k}"><h4>${l}</h4><p>${t(p[k])}</p></section>`).join("")}${p.photo ? picture(p.photo, p.photoAlt, "photo") : ""}</div></details>` : ""}
+      </article>`;
+    }).join("");
+  }
+  const N = C.gallery.length;
+  if (N) {
+    $(".gallery").innerHTML = C.gallery.map((g, i) => `<figure>${g.image ? `<button class="zoom" data-i="${i}" aria-label="Enlarge: ${esc(plain(g.caption))}">${picture(g.image, "")}</button>` : picture("")}<figcaption><span>${t(g.caption)}</span><span>${i + 1} / ${N}</span></figcaption></figure>`).join("");
+    $(".more").innerHTML = C.moreImages.map(s => picture(s, "")).join("");
+  }
+  $(".tools").innerHTML = C.skills.map(([a, b, c, u]) => `<li><em>${t(a)}</em><strong>${label(b, u)}</strong>${c ? `<span>${t(c)}</span>` : ""}</li>`).join("");
+  const todo = a => `<button class="slot add" data-add="${esc(plain(a))}">${esc(plain(a))}</button>`;
+  const K = C.contact, safe = u => /^(https?:|mailto:)/i.test(u);
+  if ($("#contact")) $("#contact .details").innerHTML = (K.email ? `<p class="email">${empty(K.email) ? todo(K.email) : `<a href="mailto:${esc(K.email)}">${esc(K.email)}</a>`}</p>` : '<p class="email"></p>') +
+    `<div class="links">${K.pdf ? `<a class="pill" href="${esc(K.pdf)}" download>Download the portfolio (PDF)</a>` : ""}${K.links.map(([a, u]) => safe(u) ? `<a class="pill" href="${esc(u)}" rel="me noopener">${esc(plain(a))}</a>` : todo(a)).join("")}</div>`;
+  $(".copyright").textContent = `© ${new Date().getFullYear()} ${C.name}`;
+  $(".made").textContent = C.about.cards.map(c => c[0]).filter(c => /^F[TR]C \d/.test(c)).join(", ");
+  $(".sponsors").innerHTML = C.sponsors.map(([a, u]) => u ? `<img src="${esc(u)}" alt="${esc(a)}">` : `<span>${esc(a)}</span>`).join("");
+
+  $$("[data-letter]").forEach(h => { if (empty(h.dataset.letter)) h.classList.add("slot-title"); window.Lettering.heading(h, plain(h.dataset.letter)); });
+  window.initArm($("#arm"), C.name);
+  if (!live) {
+    const k = $$(".slot, .slot-title").length;
+    if (k) document.body.insertAdjacentHTML("beforeend", `<p class="todo">${k} slots to fill in js/content.js. They stay hidden online. Add ?live to the address to check.</p>`);
+  }
+
+  $$(".add").forEach(b => b.addEventListener("click", () => { $(".todo").textContent = `To make this button work, add your ${b.dataset.add} in the contact part of js/content.js.`; }));
+  $$('.cards a[href^="#"]').forEach(a => { if (!document.getElementById(a.hash.slice(1))) a.replaceWith(...a.childNodes); });
+
+  /* ---- Press a gallery photo to see it large ---- */
+  const box = $("#photo"), shots = C.gallery.map((g, i) => i).filter(i => C.gallery[i].image);
+  let open = 0;
+  const show = i => { open = (i + shots.length) % shots.length; const g = C.gallery[shots[open]]; $("img", box).src = g.image; $("img", box).alt = plain(g.caption); $("p", box).textContent = plain(g.caption); };
+  $$(".zoom").forEach(b => b.addEventListener("click", () => { show(shots.indexOf(+b.dataset.i)); box.showModal(); }));
+  $(".prev", box).addEventListener("click", () => show(open - 1));
+  $(".next", box).addEventListener("click", () => show(open + 1));
+  box.addEventListener("click", e => { if (e.target === box || e.target.closest(".close")) box.close(); });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(open - 1); if (e.key === "ArrowRight") show(open + 1); });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  $$(".lettered").forEach(e => io.observe(e));
+
+  /* ---- Journey: the page fades from black to white, one shade per build ---- */
+  const shade = $("#shade"), builds = $$(".build"), stops = [[7, 8, 10], [58, 59, 65], [236, 236, 234]], black = [7, 7, 8];
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const tone = i => { const p = n > 1 ? i / (n - 1) * 2 : 0, k = Math.min(1, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
+  let paper = black, day = false;
+  function setShade() {
+    if (!builds.length) return;
+    const h = innerHeight, keys = [], mid = h * .5;
+    builds.forEach((b, i) => { const r = b.getBoundingClientRect(); keys.push([r.top + h * .12, tone(i)], [r.bottom - h * .1, tone(i)]); });
+    const first = keys[0][0], end = keys[keys.length - 1][0];
+    keys.push([end + h * .4, black]);
+    let c = keys[0][1];
+    for (let i = 0; i < keys.length - 1; i++) if (mid >= keys[i][0]) c = mix(keys[i][1], keys[i + 1][1], ease(clamp((mid - keys[i][0]) / Math.max(1, keys[i + 1][0] - keys[i][0]))));
+    paper = c;
+    shade.style.opacity = clamp((mid - first) / (h * .4) + 1) * clamp((end + h * .9 - mid) / (h * .4));
+    shade.style.background = `rgb(${c.map(Math.round)})`;
+    const d = c[0] > 135;
+    if (d !== day) { day = d; root.classList.toggle("day", d); }
+  }
+
+  /* ---- Builds turn as you scroll ---- */
+  const hex = v => [1, 3, 5].map(i => parseInt(getComputedStyle(root).getPropertyValue(v).trim().slice(i, i + 2), 16) / 255);
+  const themed = {}; // colours for black and white pages, read once each
+  const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--red"), blue: hex("--blue") });
+  const turners = builds.map((b, i) => {
+    const p = C.projects[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
+    const cache = []; // load the turning views only as the build comes near
+    if (img) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); p.frames.forEach(s => { const m = new Image(); m.src = s; cache.push(m); }); } }, { rootMargin: "200% 0px" }).observe(box);
+    const draw = cv && window.lineModel(cv, p.model);
+    if (cv && !draw) { box.remove(); $(".ill", b)?.remove(); return null; }
+    let now = null, shown = -1;
+    return dt => {
+      const r = box.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > innerHeight + 80) { now = null; return false; }
+      const to = still ? .1 : (innerHeight - r.top) / (innerHeight + r.height);
+      now = now === null ? to : now + (to - now) * (1 - Math.exp(-8 * dt));
+      if (Math.abs(to - now) < .0002) now = to;
+      if (img) { const k = Math.floor(clamp(now, 0, .9999) * p.frames.length); if (k !== shown) img.src = p.frames[shown = k]; }
+      else draw(now, { ...inks(), fill: paper.map(v => v / 255 * (day ? .95 : .62)) });
+      return now !== to;
+    };
+  }).filter(Boolean);
+
+  /* ---- Gallery: scrolling flies past the photos ---- */
+  const fly = $(".fly"), cards = $$(".gallery figure"), bar = $(".fly-bar i"), title = $(".fly-title");
+  let at = -1;
+  const flying = N > 1 && !still;
+  if (flying) { fly.classList.add("on"); fly.style.height = `calc(100svh + ${(N - .4) * 62}vh)`; }
+  function stepFly(dt) {
+    if (!flying) return false;
+    const b = fly.getBoundingClientRect();
+    if (b.top > innerHeight || b.bottom < 0) { at = -1; return false; }
+    const to = clamp(-b.top / (b.height - innerHeight)) * (N - .4) - .6;
+    at = at === -1 || Math.abs(to - at) < .001 ? to : at + (to - at) * (1 - Math.exp(-9 * dt));
+    cards.forEach((c, i) => {
+      const d = i - at, side = i % 2 ? 1 : -1, spread = (innerWidth < 900 ? 3 : 11) + Math.max(0, d) * 13 + Math.max(0, -d) * 55;
+      const o = d < 0 ? 1 + d * 1.9 : Math.min(1, 3.4 - d);
+      c.style.transform = `translate(-50%,-50%) translate3d(${side * spread}vw,0,${-d * 760}px) rotateY(${-side * (6 + Math.min(1, Math.abs(d)) * 12)}deg)`;
+      c.style.opacity = Math.max(0, o); c.style.visibility = o > .01 ? "visible" : "hidden"; c.style.zIndex = N - i;
+      c.style.pointerEvents = d < -.35 ? "none" : "auto"; // a photo flying past must not catch presses
+    });
+    title.style.opacity = clamp(-at / .45);
+    bar.style.transform = `scaleX(${clamp((at + .6) / (N - .4))})`;
+    return at !== to;
+  }
+
+  let raf = 0, last = 0;
+  const frame = ts => {
+    const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
+    setShade();
+    let busy = stepFly(dt);
+    for (const f of turners) busy = f(dt) || busy;
+    raf = busy ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  addEventListener("scroll", wake, { passive: true }); addEventListener("resize", wake);
+  $$("details").forEach(d => d.addEventListener("toggle", wake));
+  wake();
+
+  /* ---- Drifting dust, which gathers into the initials after the hero ---- */
+  const dust = $("#dust"), g2 = dust.getContext("2d"), form = $("#form"), GATHER = 520;
+  const marks = []; // points along the initials, in lettering units
+  let wide = 0;
+  for (const w of C.name.toUpperCase().split(/\s+/)) {
+    const gl = window.Lettering.G[w[0]]; if (!gl) continue;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", gl[1]);
+    const len = p.getTotalLength();
+    for (let s = 0; s < len; s += .08) { const q = p.getPointAtLength(s); marks.push([q.x + wide, q.y]); }
+    wide += gl[0] + 3.4;
+  }
+  wide -= 3.4;
+  let W, H, dots = [], few = 0;
+  const paintDust = () => {
+    g2.clearRect(0, 0, W, H);
+    if (+shade.style.opacity === 1) return;
+    let g = 0;
+    if (!still) { const r = form.getBoundingClientRect(), p = (H - r.top) / (H + r.height); g = ease(clamp((p - .3) / .22)) * (1 - ease(clamp((p - .66) / .2))); }
+    const S = Math.min(H * .04, W * .055), ox = W / 2 - wide * S / 2, oy = H / 2 - 5 * S;
+    dots.forEach((d, i) => {
+      if (i >= few && g < .01) return;
+      d.x = (d.x + d.vx + W) % W; d.y = (d.y + d.vy + H) % H;
+      let x = d.x, y = ((d.y - scrollY * d.z * .12) % H + H) % H; // nearer dots move more as you scroll
+      if (g) { x += (ox + d.m[0] * S - x) * g; y += (oy + d.m[1] * S - y) * g; }
+      g2.fillStyle = d.c; g2.globalAlpha = (.16 + d.z * .4) * (i < few ? 1 : g) + g * .4;
+      g2.beginPath(); g2.arc(x, y, .7 + d.z * 1.3, 0, 7); g2.fill();
+    });
+  };
+  const sizeDust = () => {
+    if (innerWidth === W && Math.abs(innerHeight - H) < 120) return; // ignore phone toolbars
+    const q = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    dust.width = W * q; dust.height = H * q; g2.setTransform(q, 0, 0, q, 0, 0);
+    few = Math.min(170, W * H / 8000 | 0);
+    dots = Array.from({ length: GATHER }, () => {
+      const m = marks[Math.random() * marks.length | 0] || [0, 0], j = () => (Math.random() - .5) * 1.1;
+      return { x: Math.random() * W, y: Math.random() * H, z: Math.random(), m: [m[0] + j(), m[1] + j()], c: ["#ff5342", "#58a6ff"][Math.random() * 28 | 0] || "#fff", vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22 };
+    });
+    paintDust();
+  };
+  const drift = () => { paintDust(); requestAnimationFrame(drift); };
+  sizeDust(); addEventListener("resize", sizeDust);
+  if (!still) requestAnimationFrame(drift);
+})();
