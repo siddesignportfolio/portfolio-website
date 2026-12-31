@@ -156,6 +156,24 @@ window.CONTENT = {
       ],
       problem: "", first: "", failure: "", change: "", result: "",
       photo: "", photoAlt: ""
+    },
+    {
+      title: "Robot arm",
+      summary: "Five servos, a geared claw and a camera, on a base that grips the desk. Design in progress.",
+      model: "",
+      frames: [],
+      cad: "cad/robot-arm.bin",
+      text: "A desk robot arm designed to pick up 250 g, even with the arm stretched right out. The parts are 3D printed and laser cut, and it stands about 300 mm tall in this pose. The lifting figure is a calculation, not a test, because it isn't built yet.",
+      awards: [],
+      explain: [
+        ["The arm", "The turret turns the whole arm, then the shoulder, elbow and wrist bend it. The shoulder carries the most, so it gets the strongest servo, rated at 35 kg. The turret, elbow and wrist use 20 kg servos. Stretched right out, it reaches 277 mm from the middle of the base."],
+        ["The claw", "One small servo opens and closes two geared fingers. The 2:1 gears double its grip, and rubber pads help it hold on."],
+        ["The base", "Four suction cups hold it to the desk, and 500 g of steel in the bottom keeps it upright. The plates are 4 mm laser-cut acrylic, and the brackets are 3D printed in PETG."],
+        ["The brains", "An ESP32 runs the arm through a servo driver board. I have the control code, and it passes its tests on a simulated servo board. It checks each whole move first, and refuses any that would hit the desk or the arm's own base."],
+        ["What's next", "Build it and test one servo at a time. After that comes the code for the camera, so the arm can spot objects by itself."]
+      ],
+      problem: "", first: "", failure: "", change: "", result: "",
+      photo: "", photoAlt: ""
     }
   ],
 
