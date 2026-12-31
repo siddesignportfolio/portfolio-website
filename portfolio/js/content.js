@@ -54,7 +54,11 @@ window.CONTENT = {
       frames: [],
       cad: "cad/incursion.bin",
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
-      awards: [],
+      awards: ["Connect Award, South East Qualifier 2025", "Finalist Alliance, South East Qualifier 2025"],
+      events: [
+        ["South East Qualifier 3, Bromley", "April 2025", "Ranked 8th of 15 teams"],
+        ["UK Championship, London", "June 2025", "Ranked 2nd of 32 in its division, won all 5 qualifying matches"]
+      ],
       problem: "[What the robot had to do, and what made that hard.]",
       first: "[Your first version.]",
       failure: "[What went wrong, and how you found out.]",
