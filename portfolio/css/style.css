@@ -70,8 +70,8 @@ h2, h3 { line-height: 1; color: var(--ink); }
 main { counter-reset: sec; }
 .sec { counter-increment: sec; }
 .sec h2::before { content: "0" counter(sec); flex-basis: 100%; font: 400 16px/1 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: var(--soft); }
-#about, #skills, #contact, .intro, footer { width: min(100% - 2 * var(--pad), 1160px); margin: 0 auto; }
-#about, #skills, #contact { padding-top: var(--gap); }
+#about, #open-source, #skills, #contact, .intro, footer { width: min(100% - 2 * var(--pad), 1160px); margin: 0 auto; }
+#about, #open-source, #skills, #contact { padding-top: var(--gap); }
 .pill, .chips li { display: inline-block; border: 1px solid var(--rule); border-radius: 99px; background: var(--card); padding: 9px 20px; font-size: 16px; text-decoration: none; }
 a.pill { transition: background .2s, color .2s; }
 a.pill:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
@@ -118,7 +118,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .sub { color: var(--soft); max-width: 60ch; margin: 22px auto 0; }
 .turn { position: relative; height: clamp(360px, 66vh, 640px); width: min(100%, 820px); margin: 20px auto 0; }
 .turn canvas, .turn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.day .turn img { filter: invert(1) hue-rotate(180deg); }
+.day .turn img { filter: invert(1) hue-rotate(180deg) saturate(2.2) brightness(.78); }
 .ill { color: var(--soft); font-size: 15px; }
 .words { max-width: 62ch; margin: 28px auto 0; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
@@ -156,6 +156,14 @@ figcaption span:last-child { font-variant-numeric: tabular-nums; white-space: no
 .fly-bar i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 .more { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; padding: 0 var(--pad); }
 .more img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+
+/* Open source */
+.lead { max-width: 52ch; margin-top: 28px; color: var(--soft); }
+.share { grid-template-columns: 1fr 1fr; margin-top: 40px; }
+.share li { min-height: 260px; padding: 26px; display: flex; flex-direction: column; }
+.share em { font-style: normal; font-size: 15px; color: var(--soft); margin-bottom: auto; padding-bottom: 36px; }
+.share strong { font-size: 26px; margin-bottom: 8px; }
+.share small { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--text); }
 
 /* Skills */
 .tools { grid-template-columns: repeat(4, 1fr); margin-top: 48px; }
@@ -205,6 +213,7 @@ footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding: 26p
   .portrait { max-width: 460px; }
   .about .cards, .tools { grid-template-columns: 1fr 1fr; }
   .tools li { min-height: 160px; }
+  .share { grid-template-columns: 1fr; } .share li { min-height: 210px; }
   .fly.on figure { width: 80vw; }
   .turn { height: min(100vw, 56vh); }
   .more { grid-template-columns: repeat(2, 1fr); }
@@ -212,6 +221,6 @@ footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding: 26p
 }
 @media (max-width: 599px) {
   .top { gap: 10px; font-size: 15px; padding: 0 18px; } .top ul { gap: 14px; }
-  .top li:nth-child(3), .top li:nth-child(4) { display: none; }
+  .top li:nth-child(3), .top li:nth-child(4), .top li:nth-child(5) { display: none; }
 }
 @media (max-width: 379px) { .top { font-size: 14px; padding: 0 14px; } .top ul { gap: 11px; } }
