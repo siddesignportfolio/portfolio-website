@@ -26,8 +26,10 @@
     Object.assign(C, clean(C));
     C.about.body = C.about.body.filter(Boolean);
     C.about.cards = C.about.cards.filter(c => c[0]);
-    C.projects.forEach(p => p.awards = p.awards.filter(Boolean));
-    C.projects = C.projects.filter(p => p.title && (p.summary || p.text || p.result || p.cad || p.frames.length));
+    for (const k of ["projects", "minis"]) {
+      C[k].forEach(p => p.awards = p.awards.filter(Boolean));
+      C[k] = C[k].filter(p => p.title && (p.summary || p.text || p.result || p.cad || p.frames.length));
+    }
     C.gallery = C.gallery.filter(g => g.image);
     C.skills = C.skills.filter(s => s[1]);
     C.open.items = C.open.items.filter(o => o[1]);
@@ -51,9 +53,9 @@
   const n = C.projects.length;
   if ($("#journey")) {
     $(".intro p").textContent = `Scroll to see ${["", "my best project", "two of my projects", "three of my best projects", "four of my best projects", "five of my best projects", "six of my best projects"][n] || n + " of my best projects"}.`;
-    $("#journey .list").innerHTML = C.projects.map((p, i) => {
+    const project = (p, i, mini) => {
       const told = STEPS.filter(([k]) => p[k]);
-      return `<article class="build" id="${slug(p.title)}"><p class="num${p.year ? " year" : ""}">${p.year ? t(p.year) : `0${i + 1}`}</p><h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
+      return `<article class="${mini ? "mini" : "build"}" id="${slug(p.title)}">${mini ? "" : `<p class="num${p.year ? " year" : ""}">${p.year ? t(p.year) : `0${i + 1}`}</p>`}<h3 data-letter="${esc(p.title)}"></h3>${p.summary ? `<p class="sub">${t(p.summary)}</p>` : ""}
         <div class="turn">${p.frames.length ? `<img src="${esc(p.frames[0])}" alt="${esc(plain(p.title))}, shown turning">` : ""}${p.cad || !p.frames.length ? `<canvas tabindex="0" role="img" aria-label="${esc(plain(p.title))}, a 3D drawing. Use the arrow keys to turn it."></canvas>` : ""}</div>
         <p class="ill">${p.cad || p.frames.length ? t(p.caption || "") : "Illustration, not the actual build."}${p.cad || !p.frames.length ? `<span class="drag"> Drag to turn it.</span>` : ""}</p>
         ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
@@ -62,7 +64,9 @@
         ${(p.explain || []).length ? `<details><summary class="pill">Read how it works</summary><div class="steps">${p.explain.map(([h, x]) => `<section><h4>${t(h)}</h4><p>${t(x)}</p></section>`).join("")}</div></details>` : ""}
         ${told.length ? `<details><summary class="pill">Read the build story</summary><div class="steps">${told.map(([k, l]) => `<section class="${k}"><h4>${l}</h4><p>${t(p[k])}</p></section>`).join("")}${p.photo ? picture(p.photo, p.photoAlt, "photo") : ""}</div></details>` : ""}
       </article>`;
-    }).join("");
+    };
+    $("#journey .list").innerHTML = C.projects.map((p, i) => project(p, i)).join("");
+    if (C.minis.length) $("#journey .list").insertAdjacentHTML("afterend", `<div class="minis" id="mini-projects"><h2 data-letter="Mini projects"></h2><div class="pair">${C.minis.map((p, i) => project(p, i, true)).join("")}</div></div>`);
   }
   const N = C.gallery.length;
   if (N) {
@@ -123,10 +127,10 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
   $$(".lettered").forEach(e => io.observe(e));
 
-  /* ---- Journey: the page fades from black to white, one shade per build ---- */
-  const shade = $("#shade"), builds = $$(".build"), stops = [[7, 8, 10], [58, 59, 65], [236, 236, 234]], black = [7, 7, 8];
+  /* ---- Journey: the page fades from black to white, one shade per project; the mini projects share the white ---- */
+  const shade = $("#shade"), builds = $$(".build, .minis"), end1 = builds.length - 1, stops = [[7, 8, 10], [58, 59, 65], [236, 236, 234]], black = [7, 7, 8];
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-  const tone = i => { const p = i && i === n - 1 ? 2 : i / Math.max(1, n - 2), // only the last build is on white, so text stays readable
+  const tone = i => { const p = i && i === end1 ? 2 : i / Math.max(1, end1 - 1), // only the last stop is on white, so text stays readable
      k = Math.min(1, Math.floor(p)); return mix(stops[k], stops[k + 1], p - k); };
   let paper = black, day = false;
   function setShade() {
@@ -148,8 +152,9 @@
   const hex = v => [1, 3, 5].map(i => parseInt(getComputedStyle(root).getPropertyValue(v).trim().slice(i, i + 2), 16) / 255);
   const themed = {}; // one line colour for the whole drawing: white on black pages, black on the white one
   const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--ink"), blue: hex("--ink") });
-  const turners = builds.map((b, i) => {
-    const p = C.projects[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
+  const items = [...C.projects, ...C.minis];
+  const turners = $$(".build, .mini").map((b, i) => {
+    const p = items[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
     let draw = null, solid = false, yaw = 0, pitch = 0, spin = 0, held = null;
     const drop = () => { cv.remove(); $(".drag", b)?.remove(); }, near = (f, el) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: "200% 0px" }).observe(el);
     if (cv && p.cad) near(() => { // the real CAD loads only as the build comes near

@@ -117,7 +117,12 @@ window.CONTENT = {
       change: "[What you changed, and why it worked.]",
       result: "[What it can do now.]",
       photo: "", photoAlt: ""
-    },
+    }
+  ],
+
+  /* MINI PROJECTS: smaller ones, shown side by side after the main projects.
+     They take the same lines as the projects above. Use [] to hide the section. */
+  minis: [
     {
       title: "Coaxial swerve",
       summary: "A swerve drive module I designed for FIRST Tech Challenge. [Month and year, and the CAD program.]",
