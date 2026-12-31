@@ -193,6 +193,7 @@ window.CONTENT = {
     { image: "images/drone/drone-hero.jpg", caption: "Drone: design render" },
     { image: "images/decode/practice-field.jpg", caption: "Sandstorm on the practice field" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
+    { image: "images/arm/robot-arm.jpg", caption: "Robot arm: design render" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
     { image: "images/drone/drone-detail.jpg", caption: "Drone: birch logo and battery cradle" },
