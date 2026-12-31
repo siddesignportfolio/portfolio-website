@@ -115,22 +115,24 @@ window.CONTENT = {
     intro: "I share my code and CAD so other teams can learn from them, use them and make them better.",
     items: [
       ["Code", "DECODE robot code", "Java for the Triple Six robot: driver control, autonomous routines, turret and flywheel. Built on the FTC SDK and Pedro Pathing.", "BSD 3-Clause Clear licence", "https://github.com/dave-siddharth/DECODE-V2"],
-      ["CAD", "Coaxial swerve module", "The full module: frame, belts, gears and wheel pod.", "Files coming soon", "#coaxial-swerve"]
+      ["CAD", "Coaxial swerve module", "The full module: frame, belts, gears and wheel pod. Turn it around in 3D on GitHub, or download it.", "Simplified STL for viewing, 8.7 MB", "https://github.com/siddesignportfolio/portfolio-website/blob/main/portfolio/cad/coaxial-swerve.stl"]
     ]
   },
 
   /* Photos you scroll through in 3D. Landscape works best. 6 to 12 is good. */
   gallery: [
+    { image: "images/decode/turret.jpg", caption: "The DECODE robot: turret and shooter" },
     { image: "images/biobuzz/biobuzz-E_iso.jpg", caption: "BioBuzz Design E" },
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
+    { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
     { image: "images/biobuzz/biobuzz-E_head.jpg", caption: "Design E: the turret and flywheel" },
     { image: "images/biobuzz/biobuzz-H_iso_front_left.jpg", caption: "Design H sorts the balls by size" },
+    { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
     { image: "images/biobuzz/biobuzz-E_intake.jpg", caption: "Design E: the intake roller" },
     { image: "images/swerve/swerve-under.jpg", caption: "Coaxial swerve from below" },
     { image: "images/biobuzz/biobuzz-G_iso_front_left.jpg", caption: "Design G, only 189 mm tall" },
     { image: "images/biobuzz/biobuzz-E_section.jpg", caption: "Design E, cut in half" },
-    { image: "images/biobuzz/biobuzz-H_section_firing_nectar.jpg", caption: "Design H firing a nectar" },
-    { image: "", caption: "[A photo of a real robot or your team]" }
+    { image: "images/biobuzz/biobuzz-H_section_firing_nectar.jpg", caption: "Design H firing a nectar" }
   ],
 
   /* Extra photos in a small grid after the gallery: ["images/a.jpg", ...] */
