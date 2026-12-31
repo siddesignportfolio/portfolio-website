@@ -13,9 +13,10 @@ window.CONTENT = {
 
   about: {
     body: [
-      "I like every part of making a robot: designing, building, wiring, coding and driving it.",
-      "[How it started: the first thing you took apart, built or broke, and what it made you want to know.]",
-      "I'm studying Computer Science, Design and Technology, Triple Science, Further Maths, Spanish and Religious Education."
+      "Hey, I'm Siddharth, and I love robotics. I compete in FIRST Tech Challenge and FIRST Robotics Competition, and I like every part of making a robot: designing, building, wiring, coding and driving it.",
+      "[How it started: the first thing you remember building, and what you build now.]",
+      "I'm captain of Triple Six, FTC 26587. In the DECODE season we won the Reach Award at our qualifier and 3rd place Inspire Award at the UK Championship. Outside competitions, I made JARVIS, an AI agent that manages my day, my calendar and my 3D printers.",
+      "I'm studying Computer Science, Design and Technology, Triple Science, Further Maths, Spanish and Religious Education. I hope you enjoy exploring my projects."
     ],
     portrait: "images/siddharth.jpg",   // a tall photo of you, or of you with a robot
     portraitAlt: "Siddharth Dave in safety glasses, kneeling beside the Triple Six robot at a competition",
