@@ -125,7 +125,11 @@ window.CONTENT = {
     email: "sid.design.portfolio@gmail.com",
     pdf: "",                      // "portfolio.pdf" adds a download button
     links: [                      // ["GitHub", "https://github.com/..."]
-      ["GitHub", "https://github.com/dave-siddharth"],
+      // More than one account: a list of [account, note, address] opens as a menu.
+      ["GitHub", [
+        ["siddesignportfolio", "Main", "https://github.com/siddesignportfolio"],
+        ["dave-siddharth", "Secondary", "https://github.com/dave-siddharth"]
+      ]],
       ["LinkedIn", "https://www.linkedin.com/in/siddharth-dave-bb22a1385/"],
       ["Instagram", "https://www.instagram.com/sid_design_portfolio/"]
     ]

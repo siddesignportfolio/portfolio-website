@@ -37,7 +37,8 @@
   if (!C.gallery.length) { drop("gallery"); $(".end")?.remove(); }
 
   /* ---- Fill the page ---- */
-  $(".brand").textContent = C.name;
+  $(".brand").innerHTML = `<svg viewBox="265 309 550 462" aria-hidden="true"><path fill="currentColor" d="M413 309H750V439H413a18 18 0 0 0 0 36H668a148 148 0 0 1 0 296H330V641H668a18 18 0 0 0 0-36H413a148 148 0 0 1 0-296Z"/></svg><span>${esc(C.name)}</span>`;
+  $(".brand").setAttribute("aria-label", C.name);
   $(".hero h1").textContent = C.name;
   $(".hero-text").insertAdjacentHTML("afterbegin", `<p class="role">${t(C.role)}</p><p>${t(C.heroLine)}</p>`);
   $(".about").innerHTML = (C.about.portrait || !live ? picture(C.about.portrait, C.about.portraitAlt, "portrait") : "") +
@@ -75,12 +76,14 @@
   };
   const social = (a, u) => {
     const name = esc(plain(a)), logo = LOGOS[plain(a).toLowerCase()];
+    if (Array.isArray(u)) return `<details class="menu"><summary class="pill ${logo ? "logo" : ""}" aria-label="${name} accounts" title="${name}">${logo ? `<svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg>` : name}</summary>
+      <ul>${u.filter(x => safe(x[2])).map(([who, note, to]) => `<li><a href="${esc(to)}" target="_blank" rel="me noopener"><strong>${esc(who)}</strong><span>${esc(note)}</span></a></li>`).join("")}</ul></details>`;
     return logo ? `<a class="pill logo" href="${esc(u)}" target="_blank" rel="me noopener" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></a>`
       : `<a class="pill" href="${esc(u)}" rel="me noopener">${name}</a>`;
   };
   const K = C.contact, safe = u => /^(https?:|mailto:)/i.test(u);
   if ($("#contact")) $("#contact .details").innerHTML = (K.email ? `<p class="email">${empty(K.email) ? todo(K.email) : `<a href="mailto:${esc(K.email)}">${esc(K.email)}</a>`}</p>` : '<p class="email"></p>') +
-    `<div class="links">${K.pdf ? `<a class="pill" href="${esc(K.pdf)}" download>Download the portfolio (PDF)</a>` : ""}${K.links.map(([a, u]) => safe(u) ? social(a, u) : todo(a)).join("")}</div>`;
+    `<div class="links">${K.pdf ? `<a class="pill" href="${esc(K.pdf)}" download>Download the portfolio (PDF)</a>` : ""}${K.links.map(([a, u]) => Array.isArray(u) || safe(u) ? social(a, u) : todo(a)).join("")}</div>`;
   $(".copyright").textContent = `© ${new Date().getFullYear()} ${C.name}`;
   $(".made").textContent = C.about.cards.map(c => c[0]).filter(c => /^F[TR]C \d/.test(c)).join(", ");
   $(".sponsors").innerHTML = C.sponsors.map(([a, u]) => u ? `<img src="${esc(u)}" alt="${esc(a)}">` : `<span>${esc(a)}</span>`).join("");
@@ -91,6 +94,11 @@
     const k = $$(".slot, .slot-title").length;
     if (k) document.body.insertAdjacentHTML("beforeend", `<p class="todo">${k} slots to fill in js/content.js. They stay hidden online. Add ?live to the address to check.</p>`);
   }
+
+  /* Menus close on a press elsewhere, on Escape, and once an account is chosen. */
+  const shut = () => $$(".menu[open]").forEach(m => { m.open = false; });
+  document.addEventListener("click", e => { if (!e.target.closest(".menu") || e.target.closest(".menu a")) shut(); });
+  document.addEventListener("keydown", e => { const m = e.key === "Escape" && $(".menu[open]"); if (m) { shut(); $("summary", m).focus(); } });
 
   $$(".add").forEach(b => b.addEventListener("click", () => { $(".todo").textContent = `To make this button work, add your ${b.dataset.add} in the contact part of js/content.js.`; }));
   $$('.cards a[href^="#"]').forEach(a => { if (!document.getElementById(a.hash.slice(1))) a.replaceWith(...a.childNodes); });
