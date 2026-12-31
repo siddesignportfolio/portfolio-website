@@ -79,7 +79,7 @@ window.CONTENT = {
     },
     {
       title: "JARVIS",
-      summary: "[What it is, in one line.] [Month and year.]",
+      summary: "An AI agent I made that manages my 3D printers and my calendar. [Month and year.]",
       model: "rings",
       frames: [],
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
@@ -122,12 +122,12 @@ window.CONTENT = {
   ],
 
   contact: {
-    email: "[email address]",
+    email: "sid.design.portfolio@gmail.com",
     pdf: "",                      // "portfolio.pdf" adds a download button
     links: [                      // ["GitHub", "https://github.com/..."]
-      ["[GitHub]", ""],
-      ["[LinkedIn]", ""],
-      ["[Instagram]", ""]
+      ["GitHub", "https://github.com/dave-siddharth"],
+      ["LinkedIn", "https://www.linkedin.com/in/siddharth-dave-bb22a1385/"],
+      ["Instagram", "https://www.instagram.com/sid_design_portfolio/"]
     ]
   },
 
