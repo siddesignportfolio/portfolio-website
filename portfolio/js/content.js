@@ -207,6 +207,7 @@ window.CONTENT = {
     { image: "images/swerve/swerve-iso.jpg", caption: "Coaxial swerve: driving in blue, steering in red" },
     { image: "images/arm/robot-arm.jpg", caption: "Robot arm: design render" },
     { image: "images/events/decode-european-premier.jpg", caption: "DECODE at the European Premier Event" },
+    { image: "images/frc/frc-swerve-front.jpg", caption: "FRC Swerve: design render" },
     { image: "images/events/finalist-alliance.jpg", caption: "Finalist Alliance award, East Qualifier 2026" },
     { image: "images/drone/drone-detail.jpg", caption: "Drone: birch logo and battery cradle" },
     { image: "images/events/bucharest-twin-cup.jpg", caption: "Bucharest Twin Cup 2026, day 1" },
