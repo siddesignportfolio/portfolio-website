@@ -98,7 +98,7 @@ window.CONTENT = {
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
       awards: [],
       events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
-      collaborators: [["Razvan Capornita", ""]],   // name, then their web address
+      collaborators: [["Razvan Capornita", "https://www.linkedin.com/in/razvan-c-97715945a/"]],   // name, then their web address
       problem: "[What the robot had to do, and what made that hard.]",
       first: "[Your first design and the reason you believed it would work.]",
       failure: "[What went wrong, and how you found out.]",
