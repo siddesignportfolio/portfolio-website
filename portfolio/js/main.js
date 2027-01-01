@@ -61,6 +61,7 @@
         ${p.text ? `<p class="words">${t(p.text)}</p>` : ""}
         ${p.awards.length ? `<ul class="chips" aria-label="Awards">${p.awards.map(a => `<li>${t(a)}</li>`).join("")}</ul>` : ""}
         ${(p.events || []).length ? `<ul class="events" aria-label="Events">${p.events.map(e => `<li>${e.map(c => `<span>${t(c)}</span>`).join("")}</li>`).join("")}</ul>` : ""}
+        ${(p.collaborators || []).length ? `<div class="with"><h4>Additional collaborators</h4><ul class="chips">${p.collaborators.map(([who, u]) => web(u) ? `<li class="go"><a class="pill" href="${esc(u)}" target="_blank" rel="noopener">${t(who)}</a></li>` : `<li>${t(who)}</li>`).join("")}</ul></div>` : ""}
         ${(p.explain || []).length ? `<details><summary class="pill">Read how it works</summary><div class="steps">${p.explain.map(([h, x]) => `<section><h4>${t(h)}</h4><p>${t(x)}</p></section>`).join("")}</div></details>` : ""}
         ${told.length ? `<details><summary class="pill">Read the build story</summary><div class="steps">${told.map(([k, l]) => `<section class="${k}"><h4>${l}</h4><p>${t(p[k])}</p></section>`).join("")}${p.photo ? picture(p.photo, p.photoAlt, "photo") : ""}</div></details>` : ""}
       </article>`;

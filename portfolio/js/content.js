@@ -43,6 +43,7 @@ window.CONTENT = {
      caption: a small line under the drawing. Optional.
      awards: short chips under the drawing. Use [] for none.
      events: ["Event", "when", "result"], from ftcscout.org/teams/26587.
+     collaborators: ["Name", "https://..."] pairs. With an address, the name is a button. Optional.
      explain: ["Heading", "text"] pairs behind a "Read how it works" button. Optional.
      The five story lines sit behind the "Read the build story" button. */
   projects: [
@@ -97,6 +98,7 @@ window.CONTENT = {
       text: "[Two or three sentences: what it does, how it does it, and the part you are proudest of.]",
       awards: [],
       events: [["Cambridge Qualifier", "March 2027", "Coming up"]],
+      collaborators: [["Razvan Capornita", ""]],   // name, then their web address
       problem: "[What the robot had to do, and what made that hard.]",
       first: "[Your first design and the reason you believed it would work.]",
       failure: "[What went wrong, and how you found out.]",
