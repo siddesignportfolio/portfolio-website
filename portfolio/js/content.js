@@ -105,6 +105,18 @@ window.CONTENT = {
       photo: "", photoAlt: ""
     },
     {
+      title: "FRC Swerve",
+      year: "FRC 11784",
+      summary: "A swerve drive base with a two-stage elevator. Design in progress.",
+      model: "",
+      frames: [],
+      cad: "cad/frc-swerve.bin",
+      text: "Each corner has its own swerve module, so the robot can drive in any direction and spin at the same time. The elevator lifts its carriage 24 inches. The frame is 25 inches square, or about 32 inches with bumpers, and the robot stands just under 30 inches tall with the elevator down. The swerve modules are WCP's CAD and the elevator is SWYFT's, cut to fit this frame.",
+      awards: [],
+      problem: "", first: "", failure: "", change: "", result: "",
+      photo: "", photoAlt: ""
+    },
+    {
       title: "JARVIS",
       summary: "An AI agent I made that manages my day, my calendar and my 3D printers, and creates workflows. [Month and year.]",
       model: "rings",
