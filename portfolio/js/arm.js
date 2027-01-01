@@ -78,7 +78,7 @@ window.initArm = function (svg, name) {
   }
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let i = 0, l = 0, done = false, seen = true, last = 0, raf = 0, aim = null, aimAt = 0, line = null, pts = [];
+  let i = 0, l = 0, done = false, seen = true, last = 0, raf = 0, aim = null, line = null, pts = [], parked = false;
   const finish = () => { strokes.forEach(s => reveal(s, s.len)); done = true; down = false; };
   strokes.forEach(s => reveal(s, 0));
 
@@ -102,36 +102,39 @@ window.initArm = function (svg, name) {
         if (l >= s.len) { i++; l = 0; down = false; }
       }
     } else {
-      const to = aim && (line || now - aimAt < 2600) ? aim : REST;
+      const to = line ? aim : REST;
       const f = 1 - Math.exp(-(line ? 26 : 7) * dt);
       tip = [tip[0] + (to[0] - tip[0]) * f, tip[1] + (to[1] - tip[1]) * f];
       down = !!line;
+      if (!line && Math.hypot(tip[0] - REST[0], tip[1] - REST[1]) < .3) { tip = REST.slice(); parked = true; }
     }
     pose();
     if (line) { pts.push(tip.map(v => v.toFixed(1)).join(" ")); line.setAttribute("d", "M" + pts.join("L")); }
-    raf = seen ? requestAnimationFrame(frame) : 0;
+    raf = seen && !parked ? requestAnimationFrame(frame) : 0;
   }
+  const go = () => { if (!raf && !parked) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   if (still) { finish(); pose(); return; }
   pose();
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (!seen && !done) finish();
-    if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!seen && done) { tip = REST.slice(); line = null; down = false; parked = true; pose(); }
+    if (seen) go();
   }).observe(svg);
 
-  // With a mouse, the arm follows the pointer; hold the button to draw.
+  // The arm sits still once the name is written. With a mouse, hold the button to draw.
   const hero = svg.closest(".hero");
   const local = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
-  hero.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { aim = local(e); aimAt = performance.now(); } });
+  hero.addEventListener("pointermove", e => { if (line) aim = local(e); });
   hero.addEventListener("pointerdown", e => {
     if (e.pointerType !== "mouse" || e.button || !done || e.target.closest("a")) return;
     e.preventDefault();
-    aim = local(e); pts = []; line = el("path", "", scribble);
+    aim = local(e); pts = []; line = el("path", "", scribble); parked = false; go();
   });
   addEventListener("pointerup", () => {
     if (!line) return;
-    const old = line; line = null; aimAt = performance.now();
+    const old = line; line = null;
     setTimeout(() => old.classList.add("fade"), 1800);
     setTimeout(() => old.remove(), 3200);
   });

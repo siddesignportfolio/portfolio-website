@@ -148,30 +148,30 @@
     if (d !== day) { day = d; root.classList.toggle("day", d); }
   }
 
-  /* ---- Builds turn as you scroll ---- */
+  /* ---- Builds keep still until someone turns them ---- */
   const hex = v => [1, 3, 5].map(i => parseInt(getComputedStyle(root).getPropertyValue(v).trim().slice(i, i + 2), 16) / 255);
   const themed = {}; // one line colour for the whole drawing: white on black pages, black on the white one
   const inks = () => themed[day] || (themed[day] = { ink: hex("--ink"), red: hex("--ink"), blue: hex("--ink") });
   const items = [...C.projects, ...C.minis];
   const turners = $$(".build, .mini").map((b, i) => {
     const p = items[i], box = $(".turn", b), img = $("img", box), cv = $("canvas", box);
-    let draw = null, solid = false, yaw = 0, pitch = 0, spin = 0, held = null;
+    let draw = null, solid = false, yaw = 0, pitch = 0, spin = 0, held = null, moved = 0;
     const drop = () => { cv.remove(); $(".drag", b)?.remove(); }, near = (f, el) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: "200% 0px" }).observe(el);
     if (cv && p.cad) near(() => { // the real CAD loads only as the build comes near
-      draw = window.lineModel(cv, "", p.cad, ok => { solid = ok; if (ok) box.classList.add("solid"); else { draw = null; drop(); } now = null; wake(); });
+      draw = window.lineModel(cv, "", p.cad, ok => { solid = ok; if (ok) box.classList.add("solid"); else { draw = null; drop(); } wake(); });
       if (!draw) drop();
     }, box);
-    else if (cv) { draw = window.lineModel(cv, p.model); solid = !!draw; if (!draw) { box.remove(); $(".ill", b)?.remove(); return null; } }
+    else if (cv) { draw = window.lineModel(cv, p.model, "", () => wake()); solid = !!draw; if (!draw) { box.remove(); $(".ill", b)?.remove(); return null; } }
     if (cv) { // drag, or use the arrow keys, to turn it by hand
       const tilt = v => { pitch = clamp(pitch + v, -1.5, 1.15); };
       cv.addEventListener("pointerdown", e => { if (e.button) return; held = [e.clientX, e.clientY]; spin = 0; cv.setPointerCapture(e.pointerId); });
       cv.addEventListener("pointermove", e => {
         if (!held) return;
-        const dx = (e.clientX - held[0]) * .009; yaw += dx; spin = dx * 30;
+        const dx = (e.clientX - held[0]) * .009; yaw += dx; spin = clamp(dx * 30, -2.5, 2.5); moved = e.timeStamp;
         if (e.pointerType !== "touch") tilt((e.clientY - held[1]) * .007);
         held = [e.clientX, e.clientY]; wake();
       });
-      for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, () => { held = null; wake(); });
+      for (const n of ["pointerup", "pointercancel"]) cv.addEventListener(n, e => { held = null; if (e.timeStamp - moved > 90) spin = 0; wake(); });
       cv.addEventListener("dblclick", () => { yaw = pitch = spin = 0; wake(); });
       cv.addEventListener("keydown", e => {
         const k = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key];
@@ -180,17 +180,16 @@
     }
     const cache = []; // load the turning views only as the build comes near
     if (img && !p.cad) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); p.frames.forEach(s => { const m = new Image(); m.src = s; cache.push(m); }); } }, { rootMargin: "200% 0px" }).observe(box);
-    let now = null, shown = -1;
+    let shown = -1;
     return dt => {
       const r = box.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > innerHeight + 80) { now = null; return false; }
-      const to = still ? .1 : (innerHeight - r.top) / (innerHeight + r.height);
-      now = now === null ? to : now + (to - now) * (1 - Math.exp(-8 * dt));
-      if (Math.abs(to - now) < .0002) now = to;
+      const far = innerHeight * 3.5;
+      if (draw) r.bottom < -far || r.top > innerHeight + far ? draw.rest() : draw.wake();
+      if (r.bottom < -80 || r.top > innerHeight + 80) return false;
       if (!held && spin) { yaw += spin * dt; spin *= Math.exp(-4 * dt); if (Math.abs(spin) < .02) spin = 0; }
-      if (img && !solid) { const k = Math.floor(clamp(now, 0, .9999) * p.frames.length); if (k !== shown) img.src = p.frames[shown = k]; }
-      else if (solid) draw(now, { ...inks(), fill: paper.map(v => v / 255 * (day ? .95 : .62)) }, yaw, pitch);
-      return now !== to || spin !== 0;
+      if (img && !solid) { const k = Math.floor(.5 * p.frames.length); if (k !== shown) img.src = p.frames[shown = k]; }
+      else if (solid) draw(.5, { ...inks(), fill: paper.map(v => v / 255 * (day ? .95 : .62)) }, yaw, pitch);
+      return spin !== 0;
     };
   }).filter(Boolean);
 
@@ -198,22 +197,23 @@
   const fly = $(".fly"), cards = $$(".gallery figure"), bar = $(".fly-bar i"), title = $(".fly-title");
   let at = -1;
   const flying = N > 1 && !still;
-  if (flying) { fly.classList.add("on"); fly.style.height = `calc(100svh + ${(N - .4) * 62}vh)`; }
+  if (flying) { fly.classList.add("on"); fly.style.height = `calc(100svh + ${(N - .1) * 78}vh)`; }
   function stepFly(dt) {
     if (!flying) return false;
     const b = fly.getBoundingClientRect();
     if (b.top > innerHeight || b.bottom < 0) { at = -1; return false; }
-    const to = clamp(-b.top / (b.height - innerHeight)) * (N - .4) - .6;
+    const to = clamp(-b.top / (b.height - innerHeight)) * (N - .1) - .6;
     at = at === -1 || Math.abs(to - at) < .001 ? to : at + (to - at) * (1 - Math.exp(-9 * dt));
     cards.forEach((c, i) => {
-      const d = i - at, side = i % 2 ? 1 : -1, spread = (innerWidth < 900 ? 3 : 11) + Math.max(0, d) * 13 + Math.max(0, -d) * 55;
-      const o = d < 0 ? 1 + d * 1.9 : Math.min(1, 3.4 - d);
-      c.style.transform = `translate(-50%,-50%) translate3d(${side * spread}vw,0,${-d * 760}px) rotateY(${-side * (6 + Math.min(1, Math.abs(d)) * 12)}deg)`;
+      // in from alternate sides, full size in the middle, a short hold, then past the viewer
+      const d = i - at, side = i % 2 ? 1 : -1, off = ease(clamp(d)) + Math.max(0, d - 1) * .5, gone = clamp((-d - .3) / .3);
+      const o = d < 0 ? 1 - gone : Math.min(1, 3.4 - d);
+      c.style.transform = `translate(-50%,-50%) translate3d(${side * off * (innerWidth < 900 ? 34 : 46)}vw,0,${d > 0 ? -d * 1400 : ease(gone) * 160}px) rotateY(${-side * Math.min(1, off) * 16}deg)`;
       c.style.opacity = Math.max(0, o); c.style.visibility = o > .01 ? "visible" : "hidden"; c.style.zIndex = N - i;
-      c.style.pointerEvents = d < -.35 ? "none" : "auto"; // a photo flying past must not catch presses
+      c.style.pointerEvents = d < -.3 ? "none" : "auto"; // a photo flying past must not catch presses
     });
-    title.style.opacity = clamp(-at / .45);
-    bar.style.transform = `scaleX(${clamp((at + .6) / (N - .4))})`;
+    title.style.opacity = clamp((-at - .38) / .17); // gone before the first photo arrives
+    bar.style.transform = `scaleX(${clamp((at + .6) / (N - .1))})`;
     return at !== to;
   }
 

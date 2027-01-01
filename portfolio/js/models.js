@@ -191,6 +191,19 @@
       gl.linkProgram(p); return p;
     };
     const U = (p, n) => gl.getUniformLocation(p, n);
+    /* Phones and older laptops run out of graphics memory with every model held
+       at once. rest() lets this one go while it is far away, wake() brings it
+       back, and one the browser dropped by itself is rebuilt the same way. */
+    const ext = gl.getExtension("WEBGL_lose_context");
+    let lost = false, resting = false;
+    const manage = (draw, build, off) => {
+      canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; off(); if (!resting && ext) setTimeout(back, 300); });
+      canvas.addEventListener("webglcontextrestored", () => { lost = false; build(); });
+      const back = () => { if (lost && !resting && ext && gl.isContextLost()) ext.restoreContext(); };
+      draw.rest = () => { if (!resting && !lost && ext) { resting = true; ext.loseContext(); } };
+      draw.wake = () => { if (resting) { resting = false; back(); } };
+      return draw;
+    };
     const size = () => {
       const q = Math.min(2, devicePixelRatio || 1), W = Math.round(canvas.clientWidth * q), H = Math.round(canvas.clientHeight * q);
       if (!W || !H) return null;
@@ -199,21 +212,25 @@
       return { q, W, H, zoom: Math.min(H / 23.5, W / 26) * 62 * 2 };
     };
     const look = (turn, yaw, pitch, y) => mul(T(0, 0, -62), mul(Rx(.36 + pitch), mul(Ry(-.62 + (turn - .5) * 2 * PI * 1.15 + yaw), T(0, -y, 0))));
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    const face = prog(VF, FF);
+    const start = () => { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); return prog(VF, FF); };
+    let face = start();
 
     if (cad) {
-      const many = gl.getExtension("ANGLE_instanced_arrays");
-      if (!many || !gl.getExtension("OES_element_index_uint") || !window.DecompressionStream) return null;
-      const line = prog(VS.replace("attribute vec4 k;", "attribute vec2 e,g;").replace("void main(){", "void main(){vec4 k=vec4(e,g);").replace(".0035", ".0011"), FS);
-      let m = null;
+      let many; // a dropped drawing forgets these too, so they are asked for again each time
+      const extras = () => (many = gl.getExtension("ANGLE_instanced_arrays")) && gl.getExtension("OES_element_index_uint");
+      if (!extras() || !window.DecompressionStream) return null;
+      const lines = () => prog(VS.replace("attribute vec4 k;", "attribute vec2 e,g;").replace("void main(){", "void main(){vec4 k=vec4(e,g);").replace(".0035", ".0011"), FS);
+      let line = lines(), m = null;
       const put = (type, data) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, gl.STATIC_DRAW); return b; };
-      readCad(cad).then(c => {
+      const fetched = (tries = 3) => readCad(cad).catch(e => { if (tries < 2) throw e; return new Promise(r => setTimeout(r, 1200)).then(() => fetched(tries - 1)); });
+      const load = () => fetched().then(c => {
+        if (lost) return;
         m = { ...c, vb: put(gl.ARRAY_BUFFER, c.verts), ib: put(gl.ELEMENT_ARRAY_BUFFER, c.faces), eb: put(gl.ARRAY_BUFFER, c.edges), cb: put(gl.ARRAY_BUFFER, new Float32Array([-1, 0, 1, 0, -1, 1, -1, 1, 1, 0, 1, 1])) };
         m.verts = m.faces = m.edges = null; ready(true);
       }).catch(e => { console.warn(e); ready(false); });
+      load();
       const at = (p, n, size, type, norm, stride, off, each) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, type, norm, stride, off); many.vertexAttribDivisorANGLE(l, each); };
-      return function draw(turn, col, yaw = 0, pitch = 0) {
+      return manage(function draw(turn, col, yaw = 0, pitch = 0) {
         const s = m && size(); if (!s) return;
         const k = m.size, M = mul(look(turn, yaw, pitch, 0), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1]);
         const set = p => { for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i); gl.useProgram(p); gl.uniform3f(U(p, "V"), s.zoom, 30, 100); gl.uniform2f(U(p, "R"), s.W, s.H); gl.uniformMatrix4fv(U(p, "M"), false, M); };
@@ -227,16 +244,18 @@
         at(line, "a", 3, gl.SHORT, true, 20, 0, 1); at(line, "b", 3, gl.SHORT, true, 20, 6, 1);
         at(line, "n", 3, gl.BYTE, true, 20, 12, 1); at(line, "m", 3, gl.BYTE, true, 20, 15, 1); at(line, "g", 2, gl.UNSIGNED_BYTE, false, 20, 18, 1);
         many.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 6, m.ne);
-      };
+      }, () => { extras(); face = start(); line = lines(); load(); }, () => { m = null; });
     }
 
-    const line = prog(VS, FS), model = (MODELS[name] || MODELS.shooter)();
+    let line, model;
     const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
-    for (const p of model.parts) { p.fb = buf(p.f); p.eb = buf(p.e); p.fn = p.f.length / 3; p.en = p.e.length / 16; p.f = p.e = null; }
+    const build = () => { line = prog(VS, FS); model = (MODELS[name] || MODELS.shooter)();
+    for (const p of model.parts) { p.fb = buf(p.f); p.eb = buf(p.e); p.fn = p.f.length / 3; p.en = p.e.length / 16; p.f = p.e = null; } };
+    build();
     const attr = (p, n, size, stride, off) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); };
 
-    return function draw(turn, col, yaw = 0, pitch = 0) {
-      const s = size(); if (!s) return;
+    return manage(function draw(turn, col, yaw = 0, pitch = 0) {
+      const s = model && size(); if (!s) return;
       const { q, W, H, zoom } = s, view = look(turn, yaw, pitch, model.y);
       const at = p => { const s = p.spin; return s ? mul(view, mul(T(...s.at), mul((s.axis === "x" ? Rx : Ry)(turn * s.rate), T(...s.at.map(v => -v))))) : view; };
       const set = p => { gl.useProgram(p); gl.uniform3f(U(p, "V"), zoom, 30, 100); gl.uniform2f(U(p, "R"), W, H); };
@@ -249,6 +268,6 @@
         attr(line, "a", 3, 16, 0); attr(line, "b", 3, 16, 3); attr(line, "n", 3, 16, 6); attr(line, "m", 3, 16, 9); attr(line, "k", 4, 16, 12);
         gl.drawArrays(gl.TRIANGLES, 0, p.en);
       }
-    };
+    }, () => { face = start(); build(); ready && ready(true); }, () => { model = null; });
   };
 })();

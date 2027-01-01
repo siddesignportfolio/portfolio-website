@@ -222,9 +222,9 @@ window.CONTENT = {
      a web address, or a project such as "#genesis". */
   skills: [
     ["Design", "Fusion", "[Something you modelled]"],
-    ["Design", "Onshape", "Sandstorm and GENESIS", "#journey"],
+    ["Design", "Onshape", "Sandstorm and GENESIS"],
     ["Design", "SolidCraft", "BIOBUZZ robot concepts"],
-    ["Code", "Android Studio", "Shooter code for Sandstorm and GENESIS: 4 balls in about 0.2 seconds", "#journey"],
+    ["Code", "Android Studio", "Shooter code for Sandstorm and GENESIS: 4 balls in about 0.2 seconds"],
     ["Electronics", "PCBs", "[A board you made]"],
     ["Making", "3D printing", "Custom parts"],
     ["Making", "Laser cutting", "Panels"],
